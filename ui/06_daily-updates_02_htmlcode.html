@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daily Update | Tech COE Portal</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed": "#410002",
+                    "tertiary-container": "#007bb5",
+                    "surface-container-low": "#f4f2ff",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-fixed": "#1a1c1c",
+                    "secondary": "#5d5f5f",
+                    "on-tertiary-fixed": "#001e30",
+                    "on-surface": "#000767",
+                    "error": "#ba1a1a",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#fbf8ff",
+                    "surface": "#fbf8ff",
+                    "surface-variant": "#e0e0ff",
+                    "on-primary-fixed-variant": "#93000d",
+                    "outline-variant": "#e8bcb7",
+                    "on-primary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "primary-container": "#e71421",
+                    "background": "#fbf8ff",
+                    "primary-fixed": "#ffdad6",
+                    "on-surface-variant": "#5e3f3c",
+                    "inverse-on-surface": "#f1efff",
+                    "secondary-fixed": "#e2e2e2",
+                    "inverse-surface": "#1b247f",
+                    "surface-container": "#edecff",
+                    "tertiary-fixed": "#cbe6ff",
+                    "outline": "#936e6a",
+                    "on-primary-container": "#fffbff",
+                    "surface-container-high": "#e6e6ff",
+                    "primary": "#bb0014",
+                    "on-tertiary-container": "#fcfcff",
+                    "secondary-container": "#dcdddd",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#006190",
+                    "primary-fixed-dim": "#ffb4ac",
+                    "surface-tint": "#c00015",
+                    "on-background": "#000767",
+                    "surface-dim": "#d5d7ff",
+                    "on-tertiary-fixed-variant": "#004b71",
+                    "on-secondary-fixed-variant": "#454747",
+                    "on-secondary": "#ffffff",
+                    "tertiary-fixed-dim": "#8ecdff",
+                    "surface-container-highest": "#e0e0ff",
+                    "on-secondary-container": "#5f6161",
+                    "inverse-primary": "#ffb4ac",
+                    "secondary-fixed-dim": "#c6c6c7",
+                    "on-error": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-headline { font-family: 'Manrope', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(24px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#1b247f] flex flex-col shadow-[0px_12px_32px_rgba(27,36,127,0.06)] z-50">
+<div class="px-6 py-8 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">engineering</span>
+</div>
+<div>
+<h2 class="text-xl font-bold text-white tracking-tight leading-none">Tech COE Portal</h2>
+<p class="text-[10px] text-slate-300 uppercase tracking-widest mt-1 opacity-70">Engineering HQ</p>
+</div>
+</div>
+<nav class="flex-1 mt-4 space-y-1 overflow-y-auto">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">folder_managed</span>
+<span class="text-sm font-medium">Projects</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">engineering</span>
+<span class="text-sm font-medium">Engineers</span>
+</a>
+<!-- Active Tab: Daily Updates -->
+<a class="relative text-white font-semibold before:absolute before:left-0 before:w-1 before:h-8 before:bg-[#bb0014] before:rounded-r-full flex items-center gap-3 px-6 py-4 bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">update</span>
+<span class="text-sm">Daily Updates</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="text-sm font-medium">Compliance</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-sm font-medium">Knowledge Base</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">mail</span>
+<span class="text-sm font-medium">Emails</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="text-sm font-medium">AI Assistant</span>
+</a>
+</nav>
+<div class="px-2 py-6 border-t border-white/10">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-sm font-medium">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 min-h-screen flex flex-col relative bg-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-[#fbf8ff]/80 backdrop-blur-md flex justify-between items-center px-8 h-16">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Search for updates, projects, or engineers..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-on-surface-variant font-medium text-sm">
+<span class="material-symbols-outlined text-lg">calendar_today</span>
+                    Jan 24, 2024
+                </div>
+<button class="relative p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<div class="flex items-center gap-3 pl-4 border-l border-surface-variant">
+<div class="text-right">
+<p class="text-sm font-bold text-on-surface leading-none">Timothy Nyottah</p>
+<p class="text-[10px] text-on-surface-variant font-medium mt-1">Senior Architect</p>
+</div>
+<img alt="Timothy Nyottah" class="w-10 h-10 rounded-full border-2 border-primary-fixed shadow-sm" data-alt="Close-up portrait of a professional man with a friendly expression in a modern office environment with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhGVy4lvjE4lSNFqD_3RScbdqsP4NJdNGNPwxbJL4UqvlB97tmEUt7xSv56Uy0PiRGXEsLPItKX1jwEEN4kmeMJlhLujE8pINB3fbHwN8niuC-rXHBvSEr47ID_cuGvuKtfpqh5fJrCLjtWLAKuQqBQvmCIBs__WKDydZGyNdzy4TtKBkQDNORSyMR5-ts3YK6CsNqV3arK5UE29PrSIF9NWrlEq-AoKNcoEIzCY25yjES2pBiccUQIYI8lkLVstb9N6J2qQJaERxf"/>
+</div>
+</div>
+</header>
+<!-- Page Canvas -->
+<div class="mt-16 p-8 max-w-6xl mx-auto w-full">
+<!-- Header Section -->
+<div class="mb-10">
+<h1 class="text-4xl font-extrabold text-on-surface tracking-tight leading-tight">Engineering Daily Log</h1>
+<p class="text-on-surface-variant mt-2 text-lg">Maintain momentum by documenting your progress and blockers.</p>
+</div>
+<!-- Input Section: Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
+<!-- Main Input Card -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow-[0px_12px_32px_rgba(27,36,127,0.06)] p-8">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-1.5 h-6 bg-primary rounded-full"></div>
+<h3 class="text-xl font-bold text-on-surface tracking-tight">What did you work on today?</h3>
+</div>
+<form class="space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="relative">
+<label class="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1 px-1">Project Name</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-40">rocket_launch</span>
+<input class="w-full bg-surface-container-highest border-none rounded-lg pl-11 pr-4 py-3 text-sm focus:bg-surface-container-lowest focus:ring-0 border-b-2 border-transparent focus:border-primary transition-all" placeholder="Start typing project..." type="text" value="Phoenix Core API"/>
+<!-- Auto-suggest dropdown mock -->
+<div class="hidden absolute top-full left-0 w-full mt-1 bg-surface-container-lowest shadow-xl rounded-lg border border-surface-variant z-10 p-2">
+<div class="p-2 hover:bg-surface-container-low rounded-md cursor-pointer text-sm font-medium">Phoenix Core API</div>
+<div class="p-2 hover:bg-surface-container-low rounded-md cursor-pointer text-sm font-medium opacity-60">Zephyr UI Kit</div>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1 px-1">Log Date</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-40">event</span>
+<input class="w-full bg-surface-container-highest border-none rounded-lg pl-11 pr-4 py-3 text-sm focus:bg-surface-container-lowest focus:ring-0 border-b-2 border-transparent focus:border-primary transition-all" type="date" value="2024-01-24"/>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1 px-1">Description &amp; Tasks</label>
+<textarea class="w-full bg-surface-container-highest border-none rounded-xl p-4 text-sm focus:bg-surface-container-lowest focus:ring-0 border-b-2 border-transparent focus:border-primary transition-all resize-none" placeholder="Outline your key achievements, code commits, and any hurdles..." rows="5"></textarea>
+</div>
+<div class="flex items-center justify-between pt-4">
+<div class="flex gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-bold hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined text-sm">attachment</span>
+                                    Attach Evidence
+                                </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-bold hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined text-sm">link</span>
+                                    Link PR
+                                </button>
+</div>
+<button class="bg-gradient-to-br from-primary to-primary-container text-white px-10 py-3.5 rounded-lg font-bold text-sm shadow-lg hover:shadow-primary/20 transform hover:-translate-y-0.5 active:scale-95 transition-all" type="submit">
+                                Log Update
+                            </button>
+</div>
+</form>
+</div>
+<!-- Guidance / Stats Sidebar -->
+<div class="space-y-6">
+<div class="bg-inverse-surface rounded-xl p-6 text-white overflow-hidden relative group">
+<div class="relative z-10">
+<h4 class="text-sm font-bold opacity-60 uppercase tracking-widest mb-4">Your Streak</h4>
+<div class="text-5xl font-black mb-2">12 <span class="text-xl font-normal opacity-50">Days</span></div>
+<p class="text-xs opacity-70 leading-relaxed">You're in the top 5% of consistent contributors this month. Keep the momentum!</p>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-10 scale-150 transform group-hover:rotate-12 transition-transform duration-700">
+<span class="material-symbols-outlined text-[120px]">local_fire_department</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6 border border-surface-container-high">
+<h4 class="text-xs font-bold text-on-surface uppercase tracking-widest mb-4">Quick Shortcuts</h4>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-lg text-xs font-semibold cursor-pointer hover:border-primary/30 border border-transparent transition-all">
+<span>Draft from last PR</span>
+<span class="bg-surface-container-highest px-1.5 py-0.5 rounded text-[10px]">⌥ D</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-lg text-xs font-semibold cursor-pointer hover:border-primary/30 border border-transparent transition-all">
+<span>Import JIRA Tasks</span>
+<span class="bg-surface-container-highest px-1.5 py-0.5 rounded text-[10px]">⌥ J</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Team Feed Section -->
+<div class="mt-12">
+<div class="flex items-end justify-between mb-8">
+<div>
+<h2 class="text-2xl font-extrabold text-on-surface tracking-tight">Team Stream</h2>
+<p class="text-on-surface-variant text-sm mt-1">Real-time pulse of the engineering team for Jan 24.</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-surface-container-low hover:bg-surface-container-high px-4 py-2 rounded-lg text-xs font-bold transition-all">All Projects</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high px-4 py-2 rounded-lg text-xs font-bold transition-all">My Squad</button>
+</div>
+</div>
+<!-- Timeline Feed -->
+<div class="space-y-0 relative before:absolute before:left-[1.85rem] before:top-0 before:bottom-0 before:w-px before:bg-surface-container-high">
+<!-- Update Entry 1 -->
+<div class="relative pl-16 pb-12">
+<div class="absolute left-0 top-0 w-14 h-14 rounded-full overflow-hidden border-4 border-surface bg-surface shadow-sm z-10">
+<img alt="Marcus Chen" class="w-full h-full object-cover" data-alt="Professional profile of a male engineer in a creative workspace with vibrant neon accents and technical equipment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU8bt9d8OAZK4uiAM9ZC6x7rSWusVF04yZ4wLQqeservJ2zvn7FkmF6Dy-tDcPILIdABl3IB9D5y_LB2XiBi2pC6fFxWkbUkGWku8-wKZabR3twSSgyrZxccRtgfNLiekNG2_fFwbi2tL5A62i27MiIRm9WtrAlpdbrvlJSlCxo3FEG_0XKYtRorePuv-2vcigZVIyrUUnsav81MGq7fwk7uvcu9SP2HRxQ4-CdZHjSZ-FjsdfUcZNuTvNjAxywgdr3HpOr-X3dX8B"/>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-[0px_4px_20px_rgba(27,36,127,0.03)] border-l-4 border-tertiary-container group hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-3">
+<div>
+<span class="text-sm font-bold text-on-surface">Marcus Chen</span>
+<span class="text-xs text-on-surface-variant mx-2">•</span>
+<span class="text-[10px] font-bold text-tertiary px-2 py-0.5 bg-tertiary-fixed rounded">INFRASTRUCTURE</span>
+</div>
+<span class="text-[10px] font-medium text-on-surface-variant opacity-60">12 mins ago</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface mb-2">Zephyr UI Kit - Component Migration</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-4">Successfully migrated 12 legacy components to the new Tailwind v3 engine. Optimized the bundle size by 14% by removing unused icon libraries and refactoring the theme config.</p>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1 text-[11px] font-bold text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base">favorite</span>
+                                    4
+                                </button>
+<button class="flex items-center gap-1 text-[11px] font-bold text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base">chat_bubble</span>
+                                    Reply
+                                </button>
+</div>
+</div>
+</div>
+<!-- Update Entry 2 (At Risk) -->
+<div class="relative pl-16 pb-12">
+<div class="absolute left-0 top-0 w-14 h-14 rounded-full overflow-hidden border-4 border-surface bg-surface shadow-sm z-10">
+<img alt="Sarah Jenkins" class="w-full h-full object-cover" data-alt="Portrait of a focused female software engineer working in a modern minimalist office with natural sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMY1KPyCQdDaJYwOng18sPpST4hvvAMMVfQNcvCo2MtEsMfTAFbb8F2QPJdSUmqry1RqakhpVtntadMw1VjClsMhfjLWgsMBcJn2ZwqeqGVLJbmGXp7QOS2zANXn0VcDDojqFd08kPM4Gjsa9ZScSuax_BM8pXlT03WpMycwWx49sbOcx3TFMO5gexp09Mcl8IM45e7lBNfPVB5JvrLybb16xFxInUjq0s6gTj6b5J91GdvsdgH8xzdm5b88vbAplkGuJzSVKwldR_"/>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-[0px_4px_20px_rgba(27,36,127,0.03)] border-l-4 border-primary-container group">
+<div class="flex justify-between items-start mb-3">
+<div>
+<span class="text-sm font-bold text-on-surface">Sarah Jenkins</span>
+<span class="text-xs text-on-surface-variant mx-2">•</span>
+<span class="text-[10px] font-bold text-primary px-2 py-0.5 bg-primary-fixed rounded">CYBER SECURITY</span>
+</div>
+<span class="text-[10px] font-medium text-on-surface-variant opacity-60">45 mins ago</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface mb-2">Security Audit - Vulnerability Patching</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-4">Identified a critical dependency vulnerability in the auth module. Currently implementing a hotfix. <span class="font-bold text-primary">Blocker:</span> Waiting for DevOps to approve the emergency deployment window.</p>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1 text-[11px] font-bold text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                                    12
+                                </button>
+<button class="flex items-center gap-1 text-[11px] font-bold text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base">chat_bubble</span>
+                                    2 Replies
+                                </button>
+</div>
+</div>
+</div>
+<!-- Update Entry 3 -->
+<div class="relative pl-16 pb-12">
+<div class="absolute left-0 top-0 w-14 h-14 rounded-full overflow-hidden border-4 border-surface bg-surface shadow-sm z-10">
+<img alt="David Kim" class="w-full h-full object-cover" data-alt="Candid photo of a tech leader during a brainstorming session with whiteboards and technical diagrams in background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYwsLP1jEkVJWfGs7iV_OIlfv_KWcoOd7MNFC_VaO7ZPLxvE9PupCIGEWccjOE7EGpI36BK_5110qS0JwBdoabtifQkPBefqPqpN17zU6h_v9VZ46LRPSithfQVOqx6JujlasLZCLIwwHA3lFyXU_eByoI1ZimXtXeQxcYGCGrXjyOesLTo_5M1c3rztNXeyDBsVCRFGRPxYcDbiyYc3tMhK0eQJTnMleCH5UNuDEkx6tXJAOhClXmPIzrwEF3ewiQ5d7c4kjAYz3z"/>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-[0px_4px_20px_rgba(27,36,127,0.03)] border-l-4 border-surface-variant group">
+<div class="flex justify-between items-start mb-3">
+<div>
+<span class="text-sm font-bold text-on-surface">David Kim</span>
+<span class="text-xs text-on-surface-variant mx-2">•</span>
+<span class="text-[10px] font-bold text-slate-500 px-2 py-0.5 bg-secondary-fixed rounded">BACKEND</span>
+</div>
+<span class="text-[10px] font-medium text-on-surface-variant opacity-60">2 hours ago</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface mb-2">Phoenix Core API - DB Optimization</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-4">Refactored the Postgres indexing for the transaction logs. Query response time dropped from 450ms to 85ms for peak-load lookups.</p>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1 text-[11px] font-bold text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base">favorite</span>
+                                    8
+                                </button>
+<button class="flex items-center gap-1 text-[11px] font-bold text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base">chat_bubble</span>
+                                    Reply
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Action Button - Only for home-like contexts -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50">
+<span class="material-symbols-outlined text-2xl">add</span>
+</button>
+</body></html>

@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tech COE Portal | {% block page_title %}Dashboard{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-body: {{ theme_tokens.font_body }};
+      --font-heading: {{ theme_tokens.font_heading }};
+      --color-primary: {{ theme_tokens.colors.primary }};
+      --color-primary-strong: {{ theme_tokens.colors.primary_strong }};
+      --color-accent: {{ theme_tokens.colors.accent }};
+      --color-bg: {{ theme_tokens.colors.background }};
+      --color-surface: {{ theme_tokens.colors.surface }};
+      --color-surface-soft: {{ theme_tokens.colors.surface_soft }};
+      --color-text: {{ theme_tokens.colors.text }};
+      --color-muted: {{ theme_tokens.colors.text_muted }};
+      --color-border: {{ theme_tokens.colors.border }};
+      --color-success: {{ theme_tokens.colors.success }};
+      --color-warning: {{ theme_tokens.colors.warning }};
+      --color-danger: {{ theme_tokens.colors.danger }};
+
+      --navy: var(--color-primary-strong);
+      --red: var(--color-danger);
+      --bg: var(--color-bg);
+      --ink: var(--color-text);
+      --muted: var(--color-muted);
+      --line: var(--color-border);
+    }
+
+    body { font-family: var(--font-body); background: var(--bg); color: var(--ink); }
+    h1, h2, h3 { font-family: var(--font-heading); }
+    .material-symbols-outlined { font-size: 20px; vertical-align: middle; }
+
+    .app-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 16rem;
+      height: 100vh;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+    .content-shell {
+      margin-left: 16rem;
+      min-height: 100vh;
+    }
+
+    .app-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 160ms ease;
+    }
+
+    .app-topbar {
+      background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-border) 35%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .app-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .app-topbar-search {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 22rem;
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.7rem;
+    }
+    .app-topbar-search input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.75rem;
+    }
+    .app-topbar-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      transition: all 160ms ease;
+    }
+    .app-topbar-avatar {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    body[data-theme="classic"] .app-sidebar {
+      background: var(--navy);
+      box-shadow: 0 12px 32px rgba(27, 36, 127, 0.12);
+    }
+    body[data-theme="classic"] .app-brand-chip { background: #fff; color: var(--navy); }
+    body[data-theme="classic"] .app-brand-title,
+    body[data-theme="classic"] .app-brand-subtitle { color: #fff; }
+    body[data-theme="classic"] .app-nav-link { color: #cbd5e1; opacity: 0.86; }
+    body[data-theme="classic"] .app-nav-link:hover {
+      color: #fff;
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    body[data-theme="classic"] .app-nav-link.active {
+      color: #fff;
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--red);
+      padding-left: calc(1.5rem - 3px);
+    }
+    body[data-theme="classic"] .app-topbar-title {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    body[data-theme="classic"] .app-topbar-icon { color: var(--color-primary-strong); }
+    body[data-theme="classic"] .app-topbar-icon:hover {
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    }
+    body[data-theme="classic"] .app-topbar-avatar {
+      background: var(--color-primary-strong);
+      color: #fff;
+    }
+
+    body[data-theme="azure"] { background: var(--color-bg); }
+    body[data-theme="azure"] .app-sidebar {
+      background: var(--color-surface-soft);
+      border-right: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+      box-shadow: none;
+    }
+    body[data-theme="azure"] .app-brand-chip {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      color: #fff;
+    }
+    body[data-theme="azure"] .app-brand-title,
+    body[data-theme="azure"] .app-brand-subtitle { color: var(--color-text); }
+    body[data-theme="azure"] .app-brand-subtitle {
+      opacity: 0.72;
+      letter-spacing: 0.08em;
+    }
+    body[data-theme="azure"] .app-nav-link {
+      color: color-mix(in srgb, var(--color-text) 82%, transparent);
+      border-left: 3px solid transparent;
+      border-radius: 0;
+    }
+    body[data-theme="azure"] .app-nav-link:hover {
+      background: color-mix(in srgb, var(--color-primary-strong) 10%, white);
+      color: var(--color-primary-strong);
+    }
+    body[data-theme="azure"] .app-nav-link.active {
+      background: color-mix(in srgb, var(--color-primary-strong) 12%, white);
+      color: var(--color-primary-strong);
+      border-left-color: var(--color-primary-strong);
+      padding-left: calc(1.5rem - 3px);
+    }
+    body[data-theme="azure"] .content-shell {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 100%, white) 0%, var(--color-bg) 100%);
+    }
+    body[data-theme="azure"] .app-topbar {
+      background: color-mix(in srgb, var(--color-surface) 74%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+      box-shadow: 0 10px 24px rgba(27, 28, 28, 0.04);
+    }
+    body[data-theme="azure"] .app-topbar-title {
+      color: var(--color-text);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    body[data-theme="azure"] .app-topbar-search {
+      display: inline-flex;
+      background: color-mix(in srgb, var(--color-surface-soft) 80%, white);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+    }
+    body[data-theme="azure"] .app-topbar-search input { color: var(--color-text); }
+    body[data-theme="azure"] .app-topbar-search input::placeholder {
+      color: color-mix(in srgb, var(--color-muted) 70%, transparent);
+    }
+    body[data-theme="azure"] .app-topbar-icon {
+      color: color-mix(in srgb, var(--color-text) 68%, transparent);
+    }
+    body[data-theme="azure"] .app-topbar-icon:hover {
+      background: color-mix(in srgb, var(--color-primary-strong) 10%, transparent);
+      color: var(--color-primary-strong);
+    }
+    body[data-theme="azure"] .app-topbar-avatar {
+      background: color-mix(in srgb, var(--color-primary-strong) 18%, white);
+      color: var(--color-primary-strong);
+      border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+    }
+
+    .app-card {
+      background: var(--color-surface);
+      border-radius: 0.75rem;
+    }
+    .app-kpi-card {
+      background: var(--color-surface);
+      border-radius: 0.75rem;
+      transition: all 160ms ease;
+    }
+    .app-input {
+      width: 100%;
+      background: var(--color-surface-soft);
+      border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      color: var(--color-text);
+      outline: none;
+    }
+    .app-input:focus {
+      border-color: var(--color-primary-strong);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-strong) 20%, transparent);
+    }
+    .app-table-shell {
+      background: var(--color-surface);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .app-table-head {
+      background: var(--color-surface-soft);
+    }
+    .app-table-row-hover:hover {
+      background: color-mix(in srgb, var(--color-primary-strong) 7%, white);
+    }
+    .app-azure-hero {
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: linear-gradient(120deg, #071b43 0%, #0a2150 55%, #0d3e7a 100%);
+      color: #fff;
+      position: relative;
+    }
+    .app-azure-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 18%, rgba(76,160,255,0.22), transparent 42%);
+      pointer-events: none;
+    }
+
+    body[data-theme="classic"] .app-card,
+    body[data-theme="classic"] .app-kpi-card,
+    body[data-theme="classic"] .app-table-shell {
+      box-shadow: 0 12px 24px rgba(27, 36, 127, 0.06);
+    }
+
+    body[data-theme="azure"] .app-card,
+    body[data-theme="azure"] .app-kpi-card,
+    body[data-theme="azure"] .app-table-shell {
+      border: 1px solid color-mix(in srgb, var(--color-border) 22%, transparent);
+      box-shadow: 0 20px 40px rgba(27, 28, 28, 0.05);
+    }
+    body[data-theme="azure"] .app-kpi-card {
+      border-top: 2px solid var(--color-primary);
+    }
+    body[data-theme="azure"] .app-input {
+      background: color-mix(in srgb, var(--color-surface-soft) 82%, white);
+      border: none;
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0.25rem;
+      box-shadow: none;
+    }
+    body[data-theme="azure"] .app-input:focus {
+      border-bottom: 2px solid var(--color-primary);
+      box-shadow: none;
+    }
+
+    @media (max-width: 1024px) {
+      .app-sidebar { position: static !important; width: 100% !important; height: auto !important; }
+      .content-shell { margin-left: 0; }
+      .topbar { width: 100% !important; position: static !important; }
+      .app-topbar-search { display: none !important; }
+    }
+
+    @keyframes app-modal-spin {
+      to { transform: rotate(360deg); }
+    }
+    .app-modal-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+      border-top-color: var(--color-danger);
+      border-radius: 9999px;
+      animation: app-modal-spin 0.9s linear infinite;
+    }
+    .app-modal-overlay {
+      background: color-mix(in srgb, var(--color-primary) 65%, transparent);
+    }
+    .app-modal-card {
+      background: var(--color-surface);
+      border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+      box-shadow: 0 16px 40px color-mix(in srgb, var(--color-primary) 28%, transparent);
+    }
+    .app-modal-section {
+      background: var(--color-bg);
+      border-color: color-mix(in srgb, var(--color-border) 45%, transparent);
+    }
+    .app-btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .app-btn-accent {
+      background: var(--color-danger);
+      color: #fff;
+    }
+
+    .app-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .app-topbar-search {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 22rem;
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      background: color-mix(in srgb, var(--color-surface-soft) 80%, white);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+    }
+    .app-topbar-search input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.75rem;
+      color: var(--color-text);
+    }
+    .app-topbar-search input::placeholder {
+      color: color-mix(in srgb, var(--color-muted) 70%, transparent);
+    }
+    .app-topbar-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      transition: all 160ms ease;
+    }
+    .app-topbar-avatar {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    body[data-theme="classic"] .app-topbar-avatar {
+      background: var(--color-primary-strong);
+      color: #fff;
+    }
+
+    body[data-theme="azure"] {
+      background: var(--color-bg);
+    }
+    body[data-theme="azure"] aside {
+      background: var(--color-surface-soft) !important;
+      border-right: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+      box-shadow: none !important;
+    }
+    body[data-theme="azure"] .content-shell {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 100%, white) 0%, var(--color-bg) 100%);
+    }
+    body[data-theme="azure"] .app-brand-chip {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      color: #fff;
+    }
+    body[data-theme="azure"] .app-brand-title,
+    body[data-theme="azure"] .app-brand-subtitle {
+      color: var(--color-text) !important;
+    }
+    body[data-theme="azure"] .app-brand-subtitle {
+      opacity: 0.72;
+      letter-spacing: 0.08em;
+    }
+    body[data-theme="azure"] .nav-link {
+      color: color-mix(in srgb, var(--color-text) 82%, transparent) !important;
+      border-left: 3px solid transparent;
+      border-radius: 0;
+    }
+    body[data-theme="azure"] .nav-link:hover {
+      background: color-mix(in srgb, var(--color-primary-strong) 10%, white);
+      color: var(--color-primary-strong) !important;
+      opacity: 1;
+    }
+    body[data-theme="azure"] .nav-link.active {
+      background: color-mix(in srgb, var(--color-primary-strong) 12%, white);
+      color: var(--color-primary-strong) !important;
+      border-left-color: var(--color-primary-strong);
+    }
+    body[data-theme="azure"] .topbar {
+      background: color-mix(in srgb, var(--color-surface) 74%, transparent) !important;
+      border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+      box-shadow: 0 10px 24px rgba(27, 28, 28, 0.04);
+    }
+    body[data-theme="azure"] .app-topbar-title {
+      color: var(--color-text);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    body[data-theme="azure"] .app-topbar-search {
+      display: inline-flex;
+    }
+    body[data-theme="azure"] .app-topbar-icon {
+      color: color-mix(in srgb, var(--color-text) 68%, transparent);
+    }
+    body[data-theme="azure"] .app-topbar-icon:hover {
+      background: color-mix(in srgb, var(--color-primary-strong) 10%, transparent);
+      color: var(--color-primary-strong);
+    }
+    body[data-theme="azure"] .app-topbar-avatar {
+      background: color-mix(in srgb, var(--color-primary-strong) 18%, white);
+      color: var(--color-primary-strong);
+      border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+    }
+
+    /* Global mapping for existing Tailwind arbitrary color classes. */
+    .text-\[\#000767\] { color: var(--color-text) !important; }
+    .text-\[\#5e3f3c\] { color: var(--color-muted) !important; }
+    .text-\[\#bb0014\] { color: var(--color-danger) !important; }
+    .text-\[\#1b247f\] { color: var(--color-primary-strong) !important; }
+    .bg-\[\#000767\] { background-color: var(--color-primary) !important; }
+    .bg-\[\#bb0014\] { background-color: var(--color-danger) !important; }
+    .bg-\[\#fbf8ff\] { background-color: var(--color-bg) !important; }
+    .bg-\[\#f4f2ff\] { background-color: var(--color-surface-soft) !important; }
+    .border-\[\#e8bcb7\] { border-color: var(--color-border) !important; }
+    .border-\[\#e8bcb7\]\/40,
+    .border-\[\#e8bcb7\]\/45,
+    .border-\[\#e8bcb7\]\/50,
+    .border-\[\#e8bcb7\]\/55 { border-color: color-mix(in srgb, var(--color-border) 50%, transparent) !important; }
+    .divide-\[\#e8bcb7\]\/40 > :not([hidden]) ~ :not([hidden]) {
+      border-color: color-mix(in srgb, var(--color-border) 50%, transparent) !important;
+    }
+    .bg-\[\#000767\]\/65 { background-color: color-mix(in srgb, var(--color-primary) 65%, transparent) !important; }
+    .hover\:text-\[\#922b21\]:hover,
+    .text-\[\#c0392b\] { color: var(--color-danger) !important; }
+
+    @media (max-width: 1024px) {
+      .app-topbar-search { display: none !important; }
+    }
+  </style>
+  {% block head_extras %}{% endblock %}
+</head>
+<body data-theme="{{ active_theme }}">
+  <aside class="app-sidebar">
+    <div class="px-6 py-8">
+      <div class="flex items-center gap-3">
+        <div class="app-brand-chip w-10 h-10 rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined">hub</span>
+        </div>
+        <div>
+          <div class="app-brand-title text-lg font-extrabold leading-tight">{% if active_theme == 'azure' %}Cloud Portal{% else %}Tech COE Portal{% endif %}</div>
+          <div class="app-brand-subtitle text-[10px] uppercase font-bold">{% if active_theme == 'azure' %}Enterprise Console{% else %}Engineering HQ{% endif %}</div>
+        </div>
+      </div>
+
+      {% if active_theme == 'azure' and current_user and current_user.user_type != 'stakeholder' %}
+      <button class="mt-6 w-full py-2 bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] text-white text-xs font-semibold rounded-md shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-sm">add</span>
+        Create Resource
+      </button>
+      {% endif %}
+    </div>
+
+    <nav class="flex-1 space-y-1 px-2 pb-6">
+      {% if current_user and current_user.user_type == 'stakeholder' %}
+      <a href="/stakeholder-view" class="app-nav-link {% if active_page == 'stakeholder-view' %}active{% endif %}">
+        <span class="material-symbols-outlined">space_dashboard</span>
+        <span>My View</span>
+      </a>
+      {% else %}
+      <a href="/" class="app-nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+        <span class="material-symbols-outlined">home</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="/projects-page" class="app-nav-link {% if active_page == 'projects' %}active{% endif %}">
+        <span class="material-symbols-outlined">folder_managed</span>
+        <span>Projects</span>
+      </a>
+      <a href="/clients-page" class="app-nav-link {% if active_page == 'clients' %}active{% endif %}">
+        <span class="material-symbols-outlined">apartment</span>
+        <span>🏢 Clients</span>
+      </a>
+      <a href="/engineers-page" class="app-nav-link {% if active_page == 'engineers' %}active{% endif %}">
+        <span class="material-symbols-outlined">engineering</span>
+        <span>Engineers</span>
+      </a>
+      <a href="/stakeholders-page" class="app-nav-link {% if active_page == 'stakeholders' %}active{% endif %}">
+        <span class="material-symbols-outlined">groups</span>
+        <span>👥 Stakeholders</span>
+      </a>
+      <a href="/stakeholder-views-page" class="app-nav-link {% if active_page == 'stakeholder-views-admin' %}active{% endif %}">
+        <span class="material-symbols-outlined">tune</span>
+        <span>Stakeholder Views</span>
+      </a>
+      <a href="/reports-page" class="app-nav-link {% if active_page == 'reports' %}active{% endif %}">
+        <span class="material-symbols-outlined">bar_chart</span>
+        <span>📊 Reports</span>
+      </a>
+      <a href="/standup" class="app-nav-link {% if active_page == 'standup' %}active{% endif %}">
+        <span class="material-symbols-outlined">groups_3</span>
+        <span>📋 Standup</span>
+      </a>
+      <a href="/daily-updates-page" class="app-nav-link {% if active_page == 'daily-updates' %}active{% endif %}">
+        <span class="material-symbols-outlined">edit_note</span>
+        <span>Daily Updates</span>
+      </a>
+      <a href="/compliance-page" class="app-nav-link {% if active_page == 'compliance' %}active{% endif %}">
+        <span class="material-symbols-outlined">verified_user</span>
+        <span>Compliance</span>
+      </a>
+      <a href="/knowledge-page" class="app-nav-link {% if active_page == 'knowledge' %}active{% endif %}">
+        <span class="material-symbols-outlined">menu_book</span>
+        <span>Knowledge Base</span>
+      </a>
+      <a href="/emails-page" class="app-nav-link {% if active_page == 'emails' %}active{% endif %}">
+        <span class="material-symbols-outlined">mail</span>
+        <span>Emails</span>
+      </a>
+      <a href="/github-page" class="app-nav-link {% if active_page == 'github' %}active{% endif %}">
+        <span class="material-symbols-outlined">code</span>
+        <span>🐙 GitHub</span>
+      </a>
+      <a href="/wrike-page" class="app-nav-link {% if active_page == 'wrike' %}active{% endif %}">
+        <span class="material-symbols-outlined">dataset</span>
+        <span>Wrike Projects</span>
+      </a>
+      <a href="/ai-page" class="app-nav-link {% if active_page == 'ai' %}active{% endif %}">
+        <span class="material-symbols-outlined">smart_toy</span>
+        <span>AI Assistant</span>
+      </a>
+      <a href="/integrations-page" class="app-nav-link {% if active_page == 'integrations' %}active{% endif %}">
+        <span class="material-symbols-outlined">integration_instructions</span>
+        <span>Integrations</span>
+      </a>
+      <a href="/settings-page" class="app-nav-link {% if active_page == 'settings' %}active{% endif %}">
+        <span class="material-symbols-outlined">palette</span>
+        <span>Settings</span>
+      </a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="content-shell">
+    <header class="topbar app-topbar fixed top-0 right-0 w-[calc(100%-16rem)] h-16 flex items-center justify-between px-8 z-40">
+      <div class="app-topbar-left">
+        <div class="app-topbar-title">{% if active_theme == 'azure' %}Cloud Portal{% else %}Tech COE Portfolio Console{% endif %}</div>
+        {% if active_theme == 'azure' and current_user and current_user.user_type != 'stakeholder' %}
+        <label class="app-topbar-search">
+          <span class="material-symbols-outlined text-base">search</span>
+          <input type="text" placeholder="Search resources, services, and docs" />
+        </label>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-4">
+        {% if current_user %}
+          {% if active_theme == 'azure' and current_user.user_type != 'stakeholder' %}
+          <button type="button" class="app-topbar-icon" aria-label="Notifications"><span class="material-symbols-outlined text-base">notifications</span></button>
+          <button type="button" class="app-topbar-icon" aria-label="Help"><span class="material-symbols-outlined text-base">help</span></button>
+          <button type="button" class="app-topbar-icon" aria-label="Theme"><span class="material-symbols-outlined text-base">settings</span></button>
+          {% endif %}
+
+          <div class="flex items-center gap-2">
+            <span class="app-topbar-avatar">{{ (current_user.name or '?')[:1] }}</span>
+            <div class="text-right">
+              <div class="text-xs font-semibold text-[var(--ink)] leading-tight">{{ current_user.name }}</div>
+              {% if current_user.role %}
+              <div class="text-[10px] text-[var(--muted)] leading-tight">{{ current_user.role }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <a href="/logout" class="text-xs font-semibold text-[var(--color-danger)] hover:opacity-80 flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-sm">logout</span>
+            Logout
+          </a>
+        {% else %}
+          <div class="text-xs text-[var(--muted)]">{{ bot_name or 'Bomet' }}</div>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="pt-16 px-6 pb-10">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div id="appModal" class="fixed inset-0 z-[120] hidden" aria-hidden="true">
+    <div class="absolute inset-0 app-modal-overlay" data-modal-close></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-xl app-modal-card overflow-hidden">
+        <div class="px-5 py-4 border-b app-modal-section">
+          <h3 id="appModalTitle" class="text-lg font-extrabold text-[var(--ink)]">Dialog</h3>
+        </div>
+        <div id="appModalBody" class="px-5 py-4"></div>
+        <div id="appModalActions" class="px-5 py-4 border-t app-modal-section flex justify-end gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const modalEl = document.getElementById('appModal');
+    const titleEl = document.getElementById('appModalTitle');
+    const bodyEl = document.getElementById('appModalBody');
+    const actionsEl = document.getElementById('appModalActions');
+
+    function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+    function closeModal() {
+      modalEl.classList.add('hidden');
+      modalEl.setAttribute('aria-hidden', 'true');
+      bodyEl.innerHTML = '';
+      actionsEl.innerHTML = '';
+    }
+
+    function openModal({ title, message, bodyHtml = '', actions = [], closeOnBackdrop = false }) {
+      titleEl.textContent = title || 'Dialog';
+      const messageHtml = message
+        ? `<p class="text-sm text-[var(--muted)] ${bodyHtml ? 'mb-3' : ''}">${esc(message)}</p>`
+        : '';
+      bodyEl.innerHTML = `${messageHtml}${bodyHtml || ''}`;
+      actionsEl.innerHTML = '';
+
+      actions.forEach((a) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = a.label;
+        btn.className = a.className || 'rounded-lg px-4 py-2 text-sm font-semibold border border-[var(--line)]/60 text-[var(--ink)]';
+        btn.addEventListener('click', () => a.onClick && a.onClick());
+        actionsEl.appendChild(btn);
+      });
+
+      modalEl.classList.remove('hidden');
+      modalEl.setAttribute('aria-hidden', 'false');
+
+      if (closeOnBackdrop) {
+        modalEl.querySelectorAll('[data-modal-close]').forEach((el)=>{
+          el.onclick = closeModal;
+        });
+      } else {
+        modalEl.querySelectorAll('[data-modal-close]').forEach((el)=>{
+          el.onclick = null;
+        });
+      }
+    }
+
+    window.showConfirm = function(message, onConfirm, title = 'Confirm Delete', options = {}) {
+      const confirmLabel = options.confirmLabel || 'Delete';
+      let isSubmitting = false;
+      openModal({
+        title,
+        message,
+        bodyHtml: `
+          <p id="appModalConfirmError" class="hidden text-sm text-red-700"></p>
+          <div id="appModalConfirmSpinnerWrap" class="hidden mt-3 flex justify-center">
+            <div class="app-modal-spinner" aria-label="Loading" role="status"></div>
+          </div>
+        `,
+        actions: [
+          {
+            label: 'Cancel',
+            className: 'rounded-lg px-4 py-2 text-sm font-semibold bg-gray-200 text-gray-700',
+            onClick: closeModal,
+          },
+          {
+            label: confirmLabel,
+            className: 'rounded-lg px-4 py-2 text-sm font-semibold app-btn-accent',
+            onClick: async () => {
+              if (isSubmitting) return;
+              isSubmitting = true;
+
+              const errorEl = document.getElementById('appModalConfirmError');
+              const spinnerWrapEl = document.getElementById('appModalConfirmSpinnerWrap');
+              const buttons = Array.from(actionsEl.querySelectorAll('button'));
+
+              if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.classList.add('hidden');
+              }
+              if (spinnerWrapEl) spinnerWrapEl.classList.remove('hidden');
+              buttons.forEach((btn) => btn.classList.add('hidden'));
+
+              try {
+                const result = typeof onConfirm === 'function' ? onConfirm() : null;
+                if (result && typeof result.then === 'function') {
+                  await result;
+                }
+                closeModal();
+              } catch (err) {
+                isSubmitting = false;
+                if (spinnerWrapEl) spinnerWrapEl.classList.add('hidden');
+                buttons.forEach((btn) => btn.classList.remove('hidden'));
+                if (errorEl) {
+                  errorEl.textContent = err?.message || 'Action failed. Please try again.';
+                  errorEl.classList.remove('hidden');
+                }
+              }
+            },
+          }
+        ],
+      });
+    }
+
+    window.showAlert = function(message, type = 'info', title = 'Notice') {
+      const tone = type === 'success' ? 'text-green-700' : (type === 'error' ? 'text-red-700' : 'text-[#5e3f3c]');
+      openModal({
+        title,
+        message: '',
+        bodyHtml: `<p class="text-sm ${tone}">${esc(message)}</p>`,
+        actions: [
+          {
+            label: 'OK',
+            className: 'rounded-lg px-4 py-2 text-sm font-semibold app-btn-primary',
+            onClick: closeModal,
+          }
+        ],
+        closeOnBackdrop: true,
+      });
+    }
+
+    window.showInputModal = function(fields, onSave, title = 'Edit Details', message = 'Update fields and save.') {
+      const inputsHtml = (fields || []).map((f) => `
+        <label class="block mb-3">
+          <span class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">${esc(f.label || f.name)}</span>
+          <input data-modal-input="${esc(f.name)}" type="${esc(f.type || 'text')}" value="${esc(f.value || '')}" class="w-full rounded-lg border border-[#e8bcb7]/55 px-3 py-2" ${f.required ? 'required' : ''} />
+        </label>
+      `).join('');
+
+      openModal({
+        title,
+        message,
+        bodyHtml: `<div>${inputsHtml}</div>`,
+        actions: [
+          {
+            label: 'Cancel',
+            className: 'rounded-lg px-4 py-2 text-sm font-semibold bg-gray-200 text-gray-700',
+            onClick: closeModal,
+          },
+          {
+            label: 'Save',
+            className: 'rounded-lg px-4 py-2 text-sm font-semibold app-btn-accent',
+            onClick: () => {
+              const values = {};
+              for (const field of (fields || [])) {
+                const input = bodyEl.querySelector(`[data-modal-input="${field.name}"]`);
+                if (!input) continue;
+                const val = String(input.value || '').trim();
+                if (field.required && !val) {
+                  input.focus();
+                  return;
+                }
+                values[field.name] = val;
+              }
+              closeModal();
+              if (typeof onSave === 'function') onSave(values);
+            },
+          }
+        ],
+      });
+    }
+  })();
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

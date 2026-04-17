@@ -1,0 +1,534 @@
+{% extends "base.html" %}
+{% block page_title %}Weekly Reports{% endblock %}
+{% block head_extras %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <section class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-end gap-4">
+      <div class="w-full lg:w-1/3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Client</label>
+        <select id="clientFilter" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]">
+          <option value="">All Clients</option>
+        </select>
+      </div>
+      <div class="w-full lg:w-1/5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">From</label>
+        <input id="fromDate" type="date" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" />
+      </div>
+      <div class="w-full lg:w-1/5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">To</label>
+        <input id="toDate" type="date" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" />
+      </div>
+      <div class="w-full lg:w-auto flex gap-2">
+        <button id="generateReportBtn" type="button" class="w-full lg:w-auto bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Generate Report</button>
+        <button id="exportPdfBtn" type="button" class="w-full lg:w-auto bg-[#000767] text-white rounded-lg px-4 py-2 font-semibold" disabled>Export PDF</button>
+      </div>
+    </div>
+    <div id="reportStatus" class="mt-3 text-sm text-[#5e3f3c]"></div>
+  </section>
+
+  <div id="reportContent" class="space-y-6 hidden">
+    <section id="aiSummarySection" class="hidden rounded-xl border border-[#e8bcb7]/45 bg-[#f4f2ff] p-5 shadow-[0px_10px_20px_rgba(27,36,127,0.05)]">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-lg">🤖</span>
+        <h2 class="text-lg font-bold">AI Executive Summary</h2>
+      </div>
+      <div id="aiSummaryLoading" class="hidden flex items-center gap-2 text-sm text-[#5e3f3c]">
+        <span class="inline-block w-4 h-4 rounded-full border-2 border-[#000767]/20 border-t-[#000767] animate-spin"></span>
+        <span>Generating summary...</span>
+      </div>
+      <div id="aiSummaryText" class="hidden rounded-lg bg-white/85 border border-[#e8bcb7]/40 p-4 text-sm text-[#2f2f2f] whitespace-pre-wrap"></div>
+      <div id="aiSummaryPoweredBy" class="hidden mt-3 text-[11px] uppercase tracking-wider text-[#5e3f3c]">Powered by AI</div>
+    </section>
+
+    <section>
+      <h2 class="text-lg font-bold mb-3">Summary</h2>
+      <div id="summaryCards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_10px_20px_rgba(27,36,127,0.05)]">
+      <h2 class="text-lg font-bold mb-3">Project Updates</h2>
+      <div id="projectUpdates" class="space-y-4"></div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_10px_20px_rgba(27,36,127,0.05)]">
+      <h2 class="text-lg font-bold mb-3">Overdue Forms</h2>
+      <div id="overdueForms"></div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_10px_20px_rgba(27,36,127,0.05)]">
+      <h2 class="text-lg font-bold mb-3">Upcoming Deadlines</h2>
+      <div id="upcomingDeadlines"></div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_10px_20px_rgba(27,36,127,0.05)]">
+      <h2 class="text-lg font-bold mb-3">Stale Projects</h2>
+      <div id="staleProjects"></div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_10px_20px_rgba(27,36,127,0.05)]">
+      <h2 class="text-lg font-bold mb-3">New Emails</h2>
+      <div id="newEmails"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const clientFilterEl = document.getElementById('clientFilter');
+const fromDateEl = document.getElementById('fromDate');
+const toDateEl = document.getElementById('toDate');
+const generateBtnEl = document.getElementById('generateReportBtn');
+const exportPdfBtnEl = document.getElementById('exportPdfBtn');
+const reportStatusEl = document.getElementById('reportStatus');
+const reportContentEl = document.getElementById('reportContent');
+const aiSummarySectionEl = document.getElementById('aiSummarySection');
+const aiSummaryLoadingEl = document.getElementById('aiSummaryLoading');
+const aiSummaryTextEl = document.getElementById('aiSummaryText');
+const aiSummaryPoweredByEl = document.getElementById('aiSummaryPoweredBy');
+
+let currentReportData = null;
+let currentAiSummary = '';
+
+function esc(v){return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function isoToday(){
+  return new Date().toISOString().slice(0, 10);
+}
+
+function minusDays(days){
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+function setStatus(msg, isError=false){
+  reportStatusEl.textContent = msg || '';
+  reportStatusEl.className = isError ? 'mt-3 text-sm text-red-700' : 'mt-3 text-sm text-[#5e3f3c]';
+}
+
+function renderSummary(summary){
+  const cards = [
+    { label: 'Total Projects', value: summary.total_projects ?? 0 },
+    { label: 'Active Projects', value: summary.active_projects ?? 0 },
+    { label: 'Updates This Week', value: summary.updates_this_week ?? 0 },
+    { label: 'Overdue Forms', value: summary.overdue_forms ?? 0 },
+    { label: 'Stale Projects', value: summary.stale_projects ?? 0 },
+  ];
+  document.getElementById('summaryCards').innerHTML = cards.map((c) => `
+    <div class="rounded-xl border border-[#e8bcb7]/45 bg-[#fbf8ff] p-4 text-center">
+      <div class="text-2xl font-extrabold text-[#000767]">${esc(c.value)}</div>
+      <div class="text-[11px] uppercase tracking-wider text-[#5e3f3c] mt-1">${esc(c.label)}</div>
+    </div>
+  `).join('');
+}
+
+function renderProjectUpdates(projectUpdates){
+  const root = document.getElementById('projectUpdates');
+  if (!Array.isArray(projectUpdates) || !projectUpdates.length) {
+    root.innerHTML = '<div class="rounded-lg border border-[#d6e9d5] bg-green-50 text-green-800 px-4 py-3 text-sm">No updates logged this period.</div>';
+    return;
+  }
+
+  root.innerHTML = projectUpdates.map((p) => {
+    const updates = Array.isArray(p.updates) ? p.updates : [];
+    const rows = updates.length
+      ? updates.map((u) => `
+          <div class="border border-[#e8bcb7]/35 rounded-lg p-3 bg-[#fbf8ff]">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#000767] text-white">${esc(u.engineer || 'Engineer')}</span>
+              <span class="text-xs text-[#5e3f3c]">${esc(u.date || '-')}</span>
+            </div>
+            <p class="text-sm text-[#2f2f2f]">${esc(u.text || '')}</p>
+          </div>
+        `).join('')
+      : '<div class="rounded-lg border border-[#d6e9d5] bg-green-50 text-green-800 px-4 py-3 text-sm">No updates logged this period.</div>';
+
+    return `
+      <article class="rounded-xl border border-[#e8bcb7]/45 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold">${esc(p.project_name || 'Unnamed Project')}</h3>
+          <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#000767]/10 text-[#000767] border border-[#000767]/20">${esc(p.client || 'No client')}</span>
+        </div>
+        <div class="space-y-2">${rows}</div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderOverdueForms(overdueForms){
+  const root = document.getElementById('overdueForms');
+  if (!Array.isArray(overdueForms) || !overdueForms.length) {
+    root.innerHTML = '<div class="rounded-lg border border-[#d6e9d5] bg-green-50 text-green-800 px-4 py-3 text-sm">✅ No overdue forms.</div>';
+    return;
+  }
+
+  const today = new Date();
+  const rows = overdueForms.map((f) => {
+    const due = f.due_date ? new Date(f.due_date + 'T00:00:00') : null;
+    const daysOverdue = due ? Math.max(0, Math.floor((today - due) / (1000 * 60 * 60 * 24))) : 0;
+    return `
+      <tr>
+        <td class="px-4 py-3 text-sm">${esc(f.form_name || '-')}</td>
+        <td class="px-4 py-3 text-sm">${esc(f.assigned_engineer || '-')}</td>
+        <td class="px-4 py-3 text-sm">${esc(f.due_date || '-')}</td>
+        <td class="px-4 py-3 text-sm text-red-700 font-semibold">${esc(daysOverdue)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  root.innerHTML = `
+    <div class="rounded-lg border border-[#e8bcb7]/40 overflow-hidden">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-[#f4f2ff]">
+          <tr>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Form Name</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Assigned Engineer</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Due Date</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Days Overdue</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#e8bcb7]/40">${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderUpcomingDeadlines(upcoming){
+  const root = document.getElementById('upcomingDeadlines');
+  if (!Array.isArray(upcoming) || !upcoming.length) {
+    root.innerHTML = '<div class="text-sm text-[#5e3f3c]">No upcoming deadlines in the next 7 days.</div>';
+    return;
+  }
+
+  const rows = upcoming.map((f) => `
+    <tr>
+      <td class="px-4 py-3 text-sm">${esc(f.form_name || '-')}</td>
+      <td class="px-4 py-3 text-sm">${esc(f.assigned_engineer || '-')}</td>
+      <td class="px-4 py-3 text-sm text-[#d97706] font-semibold">${esc(f.due_date || '-')}</td>
+    </tr>
+  `).join('');
+
+  root.innerHTML = `
+    <div class="rounded-lg border border-[#e8bcb7]/40 overflow-hidden">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-[#f4f2ff]">
+          <tr>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Form Name</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Assigned Engineer</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Due Date</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#e8bcb7]/40">${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderStaleProjects(staleProjects, periodTo){
+  const root = document.getElementById('staleProjects');
+  if (!Array.isArray(staleProjects) || !staleProjects.length) {
+    root.innerHTML = '<div class="text-sm text-[#5e3f3c]">No stale projects in this period.</div>';
+    return;
+  }
+
+  const periodDate = periodTo ? new Date(periodTo + 'T00:00:00') : new Date();
+  root.innerHTML = staleProjects.map((p) => {
+    let lastLabel = 'Last updated: never';
+    if (p.latest_update) {
+      const lastDate = new Date(p.latest_update + 'T00:00:00');
+      const daysAgo = Math.max(0, Math.floor((periodDate - lastDate) / (1000 * 60 * 60 * 24)));
+      lastLabel = `Last updated: ${daysAgo} days ago`;
+    }
+
+    return `
+      <div class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="font-semibold">${esc(p.project_name || '-')}</div>
+          <div class="text-sm text-[#5e3f3c]">${esc(lastLabel)}</div>
+        </div>
+        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#000767]/10 text-[#000767] border border-[#000767]/20">${esc(p.client || 'No client')}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderNewEmails(newEmails){
+  const root = document.getElementById('newEmails');
+  if (!Array.isArray(newEmails) || !newEmails.length) {
+    root.innerHTML = '<div class="text-sm text-[#5e3f3c]">No new emails in this period.</div>';
+    return;
+  }
+
+  root.innerHTML = newEmails.map((e) => `
+    <div class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-semibold">${esc(e.subject || '(No subject)')}</p>
+        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#000767]/10 text-[#000767] border border-[#000767]/20">${esc(e.project_name || 'No related project')}</span>
+      </div>
+      <p class="text-sm text-[#5e3f3c] mt-1">From: ${esc(e.sender || '-')} • ${esc(e.date_sent || '-')}</p>
+    </div>
+  `).join('');
+}
+
+function renderReport(report){
+  renderSummary(report.summary || {});
+  renderProjectUpdates(report.project_updates || []);
+  renderOverdueForms(report.overdue_forms || []);
+  renderUpcomingDeadlines(report.upcoming_deadlines || []);
+  renderStaleProjects(report.stale_projects || [], (report.period || {}).to);
+  renderNewEmails(report.new_emails || []);
+  reportContentEl.classList.remove('hidden');
+}
+
+function setAiSummaryLoading(){
+  aiSummarySectionEl.classList.remove('hidden');
+  aiSummaryLoadingEl.classList.remove('hidden');
+  aiSummaryTextEl.classList.add('hidden');
+  aiSummaryPoweredByEl.classList.add('hidden');
+  aiSummaryTextEl.textContent = '';
+}
+
+function hideAiSummary(){
+  aiSummarySectionEl.classList.add('hidden');
+  aiSummaryLoadingEl.classList.add('hidden');
+  aiSummaryTextEl.classList.add('hidden');
+  aiSummaryPoweredByEl.classList.add('hidden');
+  aiSummaryTextEl.textContent = '';
+}
+
+function renderAiSummary(text){
+  aiSummarySectionEl.classList.remove('hidden');
+  aiSummaryLoadingEl.classList.add('hidden');
+  aiSummaryTextEl.classList.remove('hidden');
+  aiSummaryPoweredByEl.classList.remove('hidden');
+  aiSummaryTextEl.textContent = text || '';
+}
+
+function extractAiAnswer(payload){
+  if (!payload || typeof payload !== 'object') return '';
+  const candidates = [
+    payload.answer,
+    payload.response,
+    payload.reply,
+    payload.message,
+    payload.text,
+  ];
+  const first = candidates.find((v) => typeof v === 'string' && v.trim());
+  return first ? first.trim() : '';
+}
+
+async function generateAiSummary(report){
+  currentAiSummary = '';
+  setAiSummaryLoading();
+
+  try {
+    const projectUpdates = Array.isArray(report.project_updates) ? report.project_updates : [];
+    const topProjects = projectUpdates
+      .filter((p) => Array.isArray(p.updates) && p.updates.length)
+      .slice(0, 3)
+      .map((p) => p.project_name)
+      .filter(Boolean);
+
+    const s = report.summary || {};
+    const question =
+      "Give me a concise executive summary of this week's engineering activity based on the following data: " +
+      `${s.updates_this_week ?? 0} updates logged, ` +
+      `${s.stale_projects ?? 0} stale projects, ` +
+      `${s.overdue_forms ?? 0} overdue forms, ` +
+      `top active projects: ${topProjects.length ? topProjects.join(', ') : 'None'}`;
+
+    const res = await fetch('/ai/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, history: [] }),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error('AI summary request failed');
+
+    const answer = extractAiAnswer(payload);
+    if (!answer) throw new Error('AI summary empty');
+
+    currentAiSummary = answer;
+    renderAiSummary(answer);
+  } catch (_err) {
+    hideAiSummary();
+  }
+}
+
+async function loadClients(){
+  try {
+    const res = await fetch('/clients');
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Failed to load clients.');
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    clientFilterEl.innerHTML = '<option value="">All Clients</option>' + items.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  } catch (err) {
+    setStatus(err.message || 'Unable to load client list.', true);
+  }
+}
+
+async function generateReport(){
+  const fromDate = fromDateEl.value;
+  const toDate = toDateEl.value;
+  const client = clientFilterEl.value;
+
+  if (!fromDate || !toDate) {
+    setStatus('Select both from and to dates.', true);
+    return;
+  }
+  if (fromDate > toDate) {
+    setStatus('From date must be on or before to date.', true);
+    return;
+  }
+
+  setStatus('Generating report...');
+  generateBtnEl.disabled = true;
+  exportPdfBtnEl.disabled = true;
+  hideAiSummary();
+
+  try {
+    const qs = new URLSearchParams({ from_date: fromDate, to_date: toDate });
+    if (client) qs.set('client', client);
+    const res = await fetch(`/reports/weekly?${qs.toString()}`);
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Failed to generate report.');
+    currentReportData = payload;
+    renderReport(payload);
+    await generateAiSummary(payload);
+    exportPdfBtnEl.disabled = false;
+    setStatus(`Report ready for ${payload.client_filter || 'All'} (${(payload.period || {}).from || fromDate} to ${(payload.period || {}).to || toDate}).`);
+  } catch (err) {
+    reportContentEl.classList.add('hidden');
+    currentReportData = null;
+    setStatus(err.message || 'Failed to generate report.', true);
+  } finally {
+    generateBtnEl.disabled = false;
+  }
+}
+
+function exportReportPdf(){
+  if (!currentReportData) {
+    setStatus('Generate a report first before exporting.', true);
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+  const width = pdf.internal.pageSize.getWidth();
+  const height = pdf.internal.pageSize.getHeight();
+  const margin = 14;
+  const contentWidth = width - (margin * 2);
+  let y = margin;
+
+  function addLine(text, size = 10, bold = false, color = [0, 0, 0]) {
+    const t = String(text || '');
+    pdf.setFontSize(size);
+    pdf.setFont(undefined, bold ? 'bold' : 'normal');
+    pdf.setTextColor(color[0], color[1], color[2]);
+    const lines = pdf.splitTextToSize(t, contentWidth);
+    lines.forEach((line) => {
+      if (y > height - margin) {
+        pdf.addPage();
+        y = margin;
+      }
+      pdf.text(line, margin, y);
+      y += (size <= 10 ? 5 : 7);
+    });
+  }
+
+  const report = currentReportData;
+  addLine('Weekly Report', 16, true, [0, 7, 103]);
+  addLine(`Client: ${report.client_filter || 'All'}`, 11, false, [40, 40, 40]);
+  addLine(`Period: ${(report.period || {}).from || '-'} to ${(report.period || {}).to || '-'}`, 11, false, [40, 40, 40]);
+  y += 2;
+
+  if (currentAiSummary) {
+    addLine('AI Executive Summary', 13, true, [0, 7, 103]);
+    addLine(currentAiSummary, 10, false, [30, 30, 30]);
+    y += 2;
+  }
+
+  addLine('Summary', 13, true, [0, 7, 103]);
+  const s = report.summary || {};
+  addLine(`Total Projects: ${s.total_projects ?? 0}`);
+  addLine(`Active Projects: ${s.active_projects ?? 0}`);
+  addLine(`Updates This Week: ${s.updates_this_week ?? 0}`);
+  addLine(`Overdue Forms: ${s.overdue_forms ?? 0}`);
+  addLine(`Stale Projects: ${s.stale_projects ?? 0}`);
+  y += 2;
+
+  addLine('Project Updates', 13, true, [0, 7, 103]);
+  (report.project_updates || []).forEach((p) => {
+    addLine(`${p.project_name || 'Unnamed Project'} (${p.client || 'No client'})`, 11, true);
+    const updates = Array.isArray(p.updates) ? p.updates : [];
+    if (!updates.length) {
+      addLine('  - No updates logged this period');
+      return;
+    }
+    updates.forEach((u) => {
+      addLine(`  - ${(u.date || '-')}: ${(u.engineer || 'Engineer')} - ${u.text || ''}`);
+    });
+  });
+  if (!(report.project_updates || []).length) addLine('No updates logged this period');
+  y += 2;
+
+  addLine('Overdue Forms', 13, true, [0, 7, 103]);
+  if (!(report.overdue_forms || []).length) {
+    addLine('None');
+  } else {
+    (report.overdue_forms || []).forEach((f) => {
+      addLine(`- ${f.form_name || '-'} | ${f.assigned_engineer || '-'} | due ${f.due_date || '-'}`);
+    });
+  }
+  y += 2;
+
+  addLine('Upcoming Deadlines', 13, true, [0, 7, 103]);
+  if (!(report.upcoming_deadlines || []).length) {
+    addLine('None');
+  } else {
+    (report.upcoming_deadlines || []).forEach((f) => {
+      addLine(`- ${f.form_name || '-'} | ${f.assigned_engineer || '-'} | due ${f.due_date || '-'}`);
+    });
+  }
+  y += 2;
+
+  addLine('Stale Projects', 13, true, [0, 7, 103]);
+  if (!(report.stale_projects || []).length) {
+    addLine('None');
+  } else {
+    (report.stale_projects || []).forEach((p) => {
+      const lastLabel = p.latest_update ? `last updated ${p.latest_update}` : 'last updated never';
+      addLine(`- ${p.project_name || '-'} (${p.client || 'No client'}) ${lastLabel}`);
+    });
+  }
+  y += 2;
+
+  addLine('New Emails', 13, true, [0, 7, 103]);
+  if (!(report.new_emails || []).length) {
+    addLine('None');
+  } else {
+    (report.new_emails || []).forEach((e) => {
+      addLine(`- ${e.subject || '(No subject)'} | ${e.sender || '-'} | ${e.date_sent || '-'} | ${e.project_name || 'No related project'}`);
+    });
+  }
+
+  const clientPart = String(report.client_filter || 'All').replace(/[^a-zA-Z0-9_-]/g, '-') || 'All';
+  const datePart = ((report.period || {}).to || isoToday()).replace(/[^0-9-]/g, '');
+  const filename = `Weekly-Report-${clientPart}-${datePart}.pdf`;
+  pdf.save(filename);
+}
+
+generateBtnEl.addEventListener('click', generateReport);
+exportPdfBtnEl.addEventListener('click', exportReportPdf);
+
+document.addEventListener('DOMContentLoaded', async () => {
+  toDateEl.value = isoToday();
+  fromDateEl.value = minusDays(7);
+  await loadClients();
+  await generateReport();
+});
+</script>
+{% endblock %}

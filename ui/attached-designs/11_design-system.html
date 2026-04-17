@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tech COE Dashboard - Emerald Pure</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#7bfabb",
+                        "surface-tint": "#006c46",
+                        "on-tertiary-fixed": "#410007",
+                        "primary-container": "#008558",
+                        "surface-dim": "#dadada",
+                        "outline-variant": "#bccabf",
+                        "on-primary-fixed-variant": "#005234",
+                        "on-error": "#ffffff",
+                        "on-background": "#1a1c1c",
+                        "surface-container-highest": "#e2e2e2",
+                        "inverse-primary": "#5ddda1",
+                        "surface-variant": "#e2e2e2",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#416d55",
+                        "on-primary-fixed": "#002112",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#ffb3b1",
+                        "on-tertiary-container": "#fffbff",
+                        "secondary-container": "#bdeecf",
+                        "secondary-fixed": "#bdeecf",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#eeeeee",
+                        "on-surface-variant": "#3d4a41",
+                        "outline": "#6d7a71",
+                        "surface-container-high": "#e8e8e8",
+                        "surface-container-low": "#f3f3f3",
+                        "on-secondary-fixed": "#002112",
+                        "secondary": "#3b6750",
+                        "primary-fixed-dim": "#5ddda1",
+                        "on-surface": "#1a1c1c",
+                        "tertiary": "#9f393c",
+                        "inverse-on-surface": "#f0f1f1",
+                        "inverse-surface": "#2f3131",
+                        "surface-bright": "#f9f9f9",
+                        "secondary-fixed-dim": "#a2d1b4",
+                        "surface": "#f9f9f9",
+                        "error": "#ba1a1a",
+                        "primary": "#006a44",
+                        "on-secondary-fixed-variant": "#234f39",
+                        "on-primary-container": "#f6fff6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#ffdad8",
+                        "tertiary-container": "#bf5152",
+                        "on-tertiary-fixed-variant": "#832429",
+                        "background": "#f9f9f9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Public Sans"],
+                        "body": ["Public Sans"],
+                        "label": ["Public Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .glass-nav { backdrop-filter: blur(20px); }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .bg-emerald-gradient {
+            background: linear-gradient(135deg, #006a44 0%, #008558 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-8 h-16 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl shadow-sm dark:shadow-none border-b border-zinc-100/20">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-bold tracking-tighter text-emerald-900 dark:text-emerald-100">Tech COE</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="font-public-sans tracking-tight text-sm font-medium text-emerald-900 dark:text-emerald-400 border-b-2 border-emerald-600 pb-1" href="#">Dashboard</a>
+<a class="font-public-sans tracking-tight text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-emerald-800 transition-colors" href="#">Projects</a>
+<a class="font-public-sans tracking-tight text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-emerald-800 transition-colors" href="#">Engineers</a>
+<a class="font-public-sans tracking-tight text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-emerald-800 transition-colors" href="#">Resources</a>
+<a class="font-public-sans tracking-tight text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-emerald-800 transition-colors" href="#">Insights</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm" data-icon="search">search</span>
+<input class="pl-10 pr-4 py-1.5 bg-surface-container-low border-none rounded-full text-sm focus:ring-2 focus:ring-primary w-64" placeholder="Search resources..." type="text"/>
+</div>
+<button class="p-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 rounded-md scale-95 active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined text-emerald-900 dark:text-emerald-400" data-icon="notifications">notifications</span>
+</button>
+<img alt="User profile" class="w-8 h-8 rounded-full border-2 border-primary-fixed shadow-sm object-cover" data-alt="Professional portrait of a male tech lead in a clean studio setting with soft natural lighting and minimalist background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADYauJflrqc6t76o55ntUm7jdAS5-DG3YFCfg8l9roIqeb6ClrA6M_v7QHL4NRFgbdaC8jPsM4k7l-0pgEvq7WglxFSewT2lShxaPjAOVU46HoDEanZ9ae6ect9w7TixEFUiW0AO2GwlmHRrB8Aqbjt9G8P-_RIddq9erBySV8eCFhOgsIX2aHoV9miWRS8d9HpagCaBA9m7HkvwDW30jV7W2AJ_Decgyqw00KcOiklBUEMhdGg0gsigthS85oUK6mhtfzRmIV0I1s"/>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col fixed left-0 top-16 h-[calc(100vh-4rem)] py-6 bg-zinc-50 dark:bg-zinc-900 h-screen w-64 border-r border-zinc-200/50 z-40">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-emerald-gradient rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined" data-icon="biotech">biotech</span>
+</div>
+<div>
+<h2 class="text-lg font-black text-emerald-900 leading-none">COE Hub</h2>
+<p class="font-public-sans uppercase tracking-widest text-[10px] font-bold text-zinc-500">Precision Excellence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1 pr-4">
+<a class="flex items-center gap-3 px-6 py-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-300 rounded-r-full font-bold ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="dashboard">dashboard</span>
+<span class="font-public-sans uppercase tracking-widest text-[10px] font-bold">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-zinc-500 dark:text-zinc-400 hover:translate-x-1 transition-transform ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="biotech">biotech</span>
+<span class="font-public-sans uppercase tracking-widest text-[10px] font-bold">Active Lab</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-zinc-500 dark:text-zinc-400 hover:translate-x-1 transition-transform ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="engineering">engineering</span>
+<span class="font-public-sans uppercase tracking-widest text-[10px] font-bold">Talent Pool</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-zinc-500 dark:text-zinc-400 hover:translate-x-1 transition-transform ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="verified_user">verified_user</span>
+<span class="font-public-sans uppercase tracking-widest text-[10px] font-bold">Compliance</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-zinc-500 dark:text-zinc-400 hover:translate-x-1 transition-transform ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="settings">settings</span>
+<span class="font-public-sans uppercase tracking-widest text-[10px] font-bold">Settings</span>
+</a>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full bg-emerald-gradient text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-900/10 active:scale-95 transition-transform">
+                New Initiative
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:pl-64 pt-24 min-h-screen px-8 pb-12">
+<div class="max-w-7xl mx-auto">
+<!-- Header Section -->
+<div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<p class="font-public-sans uppercase tracking-widest text-[12px] font-bold text-primary mb-2">Systems Overview</p>
+<h1 class="text-5xl font-extrabold tracking-tighter text-on-surface max-w-2xl">Precision Center of Excellence Dashboard</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-xs text-zinc-400 font-medium">SYSTEM STATUS</p>
+<p class="text-sm font-bold text-emerald-600 flex items-center justify-end gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                            All Nodes Operational
+                        </p>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Summary Cards Row -->
+<div class="col-span-12 md:col-span-4 lg:col-span-3 bg-surface-container-lowest rounded-xl p-6 border border-zinc-100/50 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="rocket_launch">rocket_launch</span>
+<span class="text-[10px] font-black uppercase tracking-tighter bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">+12%</span>
+</div>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Active Projects</p>
+<p class="text-4xl font-black text-on-surface tracking-tighter">42</p>
+</div>
+<div class="col-span-12 md:col-span-4 lg:col-span-3 bg-surface-container-lowest rounded-xl p-6 border border-zinc-100/50 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="groups">groups</span>
+<span class="text-[10px] font-black uppercase tracking-tighter bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded">Steady</span>
+</div>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Engineers Assigned</p>
+<p class="text-4xl font-black text-on-surface tracking-tighter">158</p>
+</div>
+<div class="col-span-12 md:col-span-4 lg:col-span-3 bg-surface-container-lowest rounded-xl p-6 border border-zinc-100/50 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="speed">speed</span>
+<span class="text-[10px] font-black uppercase tracking-tighter bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">+4.2%</span>
+</div>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Efficiency Index</p>
+<p class="text-4xl font-black text-on-surface tracking-tighter">98.4</p>
+</div>
+<div class="col-span-12 lg:col-span-3 bg-emerald-gradient rounded-xl p-6 shadow-xl shadow-emerald-900/10 text-white relative overflow-hidden">
+<div class="relative z-10">
+<p class="text-[11px] font-bold opacity-80 uppercase tracking-widest mb-1">Monthly Goal</p>
+<p class="text-4xl font-black tracking-tighter mb-4">84%</p>
+<div class="w-full bg-white/20 h-1.5 rounded-full">
+<div class="bg-primary-fixed w-[84%] h-full rounded-full"></div>
+</div>
+</div>
+<span class="material-symbols-outlined absolute -right-4 -bottom-4 text-9xl opacity-10" data-icon="trending_up">trending_up</span>
+</div>
+<!-- Main Chart Area -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-xl p-8 border border-zinc-100/50 shadow-sm">
+<div class="flex justify-between items-center mb-10">
+<div>
+<h3 class="text-xl font-extrabold tracking-tight text-on-surface">Project Status Distribution</h3>
+<p class="text-sm text-zinc-400">Resource allocation across development stages</p>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 rounded-full">Daily</button>
+<button class="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400">Weekly</button>
+</div>
+</div>
+<!-- Visual Chart Representation -->
+<div class="flex items-end justify-between h-64 gap-4 px-4">
+<div class="flex-1 flex flex-col items-center gap-3">
+<div class="w-full bg-surface-container-low rounded-t-lg relative group h-[40%]">
+<div class="absolute bottom-0 w-full bg-primary-container/40 h-full rounded-t-lg group-hover:bg-primary-container transition-colors"></div>
+</div>
+<span class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Initiation</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-3">
+<div class="w-full bg-surface-container-low rounded-t-lg relative group h-[65%]">
+<div class="absolute bottom-0 w-full bg-primary-container/60 h-full rounded-t-lg group-hover:bg-primary-container transition-colors"></div>
+</div>
+<span class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Planning</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-3">
+<div class="w-full bg-surface-container-low rounded-t-lg relative group h-[90%]">
+<div class="absolute bottom-0 w-full bg-primary h-full rounded-t-lg group-hover:bg-primary-container transition-colors"></div>
+</div>
+<span class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Execution</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-3">
+<div class="w-full bg-surface-container-low rounded-t-lg relative group h-[30%]">
+<div class="absolute bottom-0 w-full bg-primary-container/20 h-full rounded-t-lg group-hover:bg-primary-container transition-colors"></div>
+</div>
+<span class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Monitoring</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-3">
+<div class="w-full bg-surface-container-low rounded-t-lg relative group h-[55%]">
+<div class="absolute bottom-0 w-full bg-primary-container/50 h-full rounded-t-lg group-hover:bg-primary-container transition-colors"></div>
+</div>
+<span class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Closure</span>
+</div>
+</div>
+</div>
+<!-- Alerts Panel -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+<div class="bg-surface-container-lowest rounded-xl p-6 border border-zinc-100/50 shadow-sm flex-1">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+<h3 class="font-extrabold tracking-tight">Critical Alerts</h3>
+</div>
+<div class="space-y-4">
+<div class="p-3 bg-error-container/10 border-l-4 border-error rounded-r-lg">
+<p class="text-xs font-bold text-error uppercase tracking-widest mb-1">Security Breach</p>
+<p class="text-sm text-on-surface-variant leading-snug">Vulnerability detected in 'Alpha-Core' repository. Patch required.</p>
+</div>
+<div class="p-3 bg-primary-container/5 border-l-4 border-primary rounded-r-lg">
+<p class="text-xs font-bold text-primary uppercase tracking-widest mb-1">Resource Limit</p>
+<p class="text-sm text-on-surface-variant leading-snug">Node Cluster-8 approaching 90% utilization threshold.</p>
+</div>
+</div>
+</div>
+<!-- Small Stat Box -->
+<div class="bg-zinc-900 rounded-xl p-6 text-white overflow-hidden relative">
+<div class="relative z-10">
+<h4 class="text-[10px] font-bold uppercase tracking-widest opacity-60 mb-2">Server Latency</h4>
+<div class="flex items-end gap-2">
+<span class="text-3xl font-black tracking-tighter">24ms</span>
+<span class="text-xs text-emerald-400 font-bold mb-1">-2ms from avg</span>
+</div>
+</div>
+<div class="absolute bottom-0 right-0 w-32 h-16 flex items-end gap-1 px-4 pb-2">
+<div class="w-1 bg-emerald-500/20 h-4"></div>
+<div class="w-1 bg-emerald-500/30 h-6"></div>
+<div class="w-1 bg-emerald-500/40 h-8"></div>
+<div class="w-1 bg-emerald-500/30 h-5"></div>
+<div class="w-1 bg-emerald-500/60 h-10"></div>
+<div class="w-1 bg-emerald-500 h-12"></div>
+</div>
+</div>
+</div>
+<!-- Recent Updates Feed -->
+<div class="col-span-12 bg-surface-container-lowest rounded-xl p-8 border border-zinc-100/50 shadow-sm">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-xl font-extrabold tracking-tight text-on-surface">Center Activity Feed</h3>
+<button class="text-xs font-bold text-primary uppercase tracking-widest hover:underline underline-offset-4">View All Logs</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-emerald-900 text-sm" data-icon="deployed_code">deployed_code</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Alpha-7 Deployment</p>
+<p class="text-xs text-zinc-400 mb-2">2 minutes ago • Automated</p>
+<p class="text-xs text-on-surface-variant leading-relaxed">Infrastructure-as-code updates were successfully merged into production main branch.</p>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-emerald-900 text-sm" data-icon="person_add">person_add</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">New Talent Onboarded</p>
+<p class="text-xs text-zinc-400 mb-2">45 minutes ago • HR Sync</p>
+<p class="text-xs text-on-surface-variant leading-relaxed">3 Senior DevOps engineers joined the Excellence Pool from the London office.</p>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-emerald-900 text-sm" data-icon="assignment_turned_in">assignment_turned_in</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Audit Completed</p>
+<p class="text-xs text-zinc-400 mb-2">3 hours ago • Compliance</p>
+<p class="text-xs text-on-surface-variant leading-relaxed">Quarterly architecture standards audit finalized with 100% compliance score.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="lg:pl-64 w-full py-12 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex flex-col md:flex-row justify-between items-center px-12 gap-4">
+<div class="text-zinc-400 font-public-sans text-[11px] tracking-wider uppercase">
+            © 2024 Tech COE Precision Curator
+        </div>
+<div class="flex gap-8">
+<a class="font-public-sans text-[11px] tracking-wider uppercase text-zinc-400 hover:text-emerald-600 transition-colors" href="#">Privacy Policy</a>
+<a class="font-public-sans text-[11px] tracking-wider uppercase text-zinc-400 hover:text-emerald-600 transition-colors" href="#">Terms of Service</a>
+<a class="font-public-sans text-[11px] tracking-wider uppercase text-zinc-400 hover:text-emerald-600 transition-colors" href="#">Architecture Standards</a>
+</div>
+</footer>
+</body></html>

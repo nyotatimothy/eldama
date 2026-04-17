@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tech COE Portal - Compliance &amp; Forms Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary-fixed": "#410002",
+                      "tertiary-container": "#007bb5",
+                      "surface-container-low": "#f4f2ff",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-fixed": "#1a1c1c",
+                      "secondary": "#5d5f5f",
+                      "on-tertiary-fixed": "#001e30",
+                      "on-surface": "#000767",
+                      "error": "#ba1a1a",
+                      "error-container": "#ffdad6",
+                      "surface-bright": "#fbf8ff",
+                      "surface": "#fbf8ff",
+                      "surface-variant": "#e0e0ff",
+                      "on-primary-fixed-variant": "#93000d",
+                      "outline-variant": "#e8bcb7",
+                      "on-primary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "primary-container": "#e71421",
+                      "background": "#fbf8ff",
+                      "primary-fixed": "#ffdad6",
+                      "on-surface-variant": "#5e3f3c",
+                      "inverse-on-surface": "#f1efff",
+                      "secondary-fixed": "#e2e2e2",
+                      "inverse-surface": "#1b247f",
+                      "surface-container": "#edecff",
+                      "tertiary-fixed": "#cbe6ff",
+                      "outline": "#936e6a",
+                      "on-primary-container": "#fffbff",
+                      "surface-container-high": "#e6e6ff",
+                      "primary": "#bb0014",
+                      "on-tertiary-container": "#fcfcff",
+                      "secondary-container": "#dcdddd",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary": "#006190",
+                      "primary-fixed-dim": "#ffb4ac",
+                      "surface-tint": "#c00015",
+                      "on-background": "#000767",
+                      "surface-dim": "#d5d7ff",
+                      "on-tertiary-fixed-variant": "#004b71",
+                      "on-secondary-fixed-variant": "#454747",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#8ecdff",
+                      "surface-container-highest": "#e0e0ff",
+                      "on-secondary-container": "#5f6161",
+                      "inverse-primary": "#ffb4ac",
+                      "secondary-fixed-dim": "#c6c6c7",
+                      "on-error": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Manrope"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .headline { font-family: 'Manrope', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#1b247f] flex flex-col shadow-[0px_12px_32px_rgba(27,36,127,0.06)] z-50">
+<div class="px-6 py-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-white">engineering</span>
+</div>
+<div>
+<h1 class="text-xl font-bold text-white tracking-tight leading-tight">Tech COE Portal</h1>
+<p class="text-[10px] uppercase tracking-widest text-slate-300 opacity-60 font-semibold">Engineering HQ</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1 overflow-y-auto no-scrollbar">
+<!-- Navigation Items Mapping -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">folder_managed</span>
+<span class="text-sm font-medium">Projects</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">engineering</span>
+<span class="text-sm font-medium">Engineers</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">update</span>
+<span class="text-sm font-medium">Daily Updates</span>
+</a>
+<!-- ACTIVE TAB: Compliance -->
+<a class="relative text-white font-semibold flex items-center gap-3 px-4 py-3 bg-white/10 rounded-lg before:absolute before:left-0 before:w-1 before:h-8 before:bg-[#bb0014] before:rounded-r-full" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="text-sm font-medium">Compliance</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-sm font-medium">Knowledge Base</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">mail</span>
+<span class="text-sm font-medium">Emails</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="text-sm font-medium">AI Assistant</span>
+</a>
+</nav>
+<div class="px-4 py-6 border-t border-white/5 space-y-1">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-4 py-3 hover:bg-white/10 hover:text-white transition-all rounded-lg group" href="#">
+<span class="material-symbols-outlined text-[#bb0014]">logout</span>
+<span class="text-sm font-medium">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen relative">
+<!-- TopNavBar Shell -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-[#fbf8ff]/80 backdrop-blur-md h-16 flex justify-between items-center px-8">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-lg">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Search compliance forms or engineers..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex flex-col items-end">
+<span class="text-sm font-bold text-on-surface">Timothy Nyottah</span>
+<span class="text-[10px] text-on-surface-variant font-medium">Jan 24, 2024</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="relative p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden border-2 border-white shadow-sm">
+<img alt="Timothy Nyottah" class="w-full h-full object-cover" data-alt="professional headshot of a smiling male tech lead in a clean office setting with soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGMtHPMDaPDzfnilzUA0GxdBbpWmPVjdO34NJakfLoMBhS1WEnhNgO7-mrBU0qkw0ObWnD8JkdUDW7jiwITK_jgAQaWOBe7dUzbuykr3B-5rAs6SBBCs8MMaQseF5-qc-_KkisI3eE8stTJBLORoaNkkDwfM848iceosOj8tJLk39weq7rWBOwEbnYgtTiRXl-d3gxAwtQBvx_7Ae1hbNEiibKipLtFjQtZFVwccj9RbhXGpiLRjmKzLovaS6kt7UFQFMys-AmU22_"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="pt-24 px-8 pb-12 max-w-7xl mx-auto">
+<!-- Hero Stats / Bento Grid Lite -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+<div class="col-span-1 md:col-span-2 bg-surface-container-lowest p-6 rounded-xl shadow-[0px_4px_20px_rgba(27,36,127,0.04)] relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-8xl text-primary">priority_high</span>
+</div>
+<h3 class="text-on-surface-variant text-xs font-bold uppercase tracking-widest mb-2">Critical Awareness</h3>
+<p class="text-3xl font-black text-on-surface mb-1">12 Pending Tasks</p>
+<p class="text-sm text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span> 
+                        3 due in the next 48 hours
+                    </p>
+</div>
+<div class="bg-tertiary-container/10 p-6 rounded-xl border border-tertiary-container/20">
+<span class="material-symbols-outlined text-tertiary mb-3">check_circle</span>
+<p class="text-2xl font-bold text-on-surface">84%</p>
+<p class="text-xs font-medium text-on-surface-variant">Overall Compliance Score</p>
+</div>
+<div class="bg-error-container/20 p-6 rounded-xl border border-error-container/40">
+<span class="material-symbols-outlined text-error mb-3" style="font-variation-settings: 'FILL' 1;">warning</span>
+<p class="text-2xl font-bold text-on-surface">2</p>
+<p class="text-xs font-medium text-on-surface-variant">Overdue Submissions</p>
+</div>
+</div>
+<!-- Compliance Table Section -->
+<section class="bg-surface-container-lowest rounded-xl shadow-[0px_12px_32px_rgba(27,36,127,0.06)] overflow-hidden">
+<div class="px-8 py-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<div>
+<h2 class="text-2xl font-extrabold text-on-surface tracking-tight">Compliance &amp; Forms Tracker</h2>
+<p class="text-sm text-on-surface-variant">Manage engineering standards and institutional audit forms.</p>
+</div>
+<div class="flex gap-3">
+<button class="bg-surface-container-high text-on-surface-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+                            Filter
+                        </button>
+<button class="bg-gradient-to-br from-primary to-primary-container text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:opacity-90 transition-opacity flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">add</span>
+                            Request Form
+                        </button>
+</div>
+</div>
+<!-- Precise Data Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-8 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.1em]">Form Name</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.1em]">Assigned To</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.1em]">Due Date</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.1em]">Status</th>
+<th class="px-8 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.1em] text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/15">
+<!-- Row 1: Overdue -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">SOC2 Security Audit 2024</span>
+<span class="text-[11px] text-on-surface-variant">Infrastructure &amp; Governance</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<img alt="Assigned User" class="w-full h-full object-cover" data-alt="close up avatar of a professional woman with glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDW6Wks5Lz0__wD4XsLGQXWEUKNBxWIdhAmGcks72QbTP5GgXR6aISnAscT0g1BMIo0oqThdJObVzX67pgXAufbWiN987dDqAedioZORFeq9nEiK6Aml2egge3Rf0_mKBsIhYjE0ZV3wVhnBqa67472rJH39vt7POqnkNORbLJLu7KNJ_gkMJ60NsZ1IA6lpu39iB4BBHpAUGHQLuqD4Dv-IV3iTZNh9iLsd-bO5yHZkWBx5SAbCrobhl0uj8DJR5a7Gu6so0Y_2vHu"/>
+</div>
+<span class="text-sm font-medium">Alex Marshall</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-error">Jan 20, 2024</span>
+<span class="text-[10px] font-medium text-error opacity-80 uppercase tracking-tighter">4 Days Overdue</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-error-container text-on-error-container">
+                                        Overdue
+                                    </span>
+</td>
+<td class="px-8 py-5 text-right">
+<button class="text-primary text-xs font-bold px-3 py-1.5 rounded-md hover:bg-primary/5 transition-all outline outline-1 outline-outline-variant/30">
+                                        Mark as Submitted
+                                    </button>
+</td>
+</tr>
+<!-- Row 2: Pending -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Q1 Data Privacy Certification</span>
+<span class="text-[11px] text-on-surface-variant">Legal &amp; Ethics</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<img alt="Assigned User" class="w-full h-full object-cover" data-alt="avatar of a young male software engineer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh-AvWkimv-x7uq1ZF2dlJ0hZn6Zu2qBbGgTUqrmtZCS8jlDt4KFRMCyeEcQH41mTod8kLF4zvrIoMHyvK-kDhUic2wgjtp8aiYmXcDMlYBi17SXMDLt8IyicEXsMcO0mVuDofjxUyUFx-XdroQHYvNotarfBvP9UtUThaaZVyReWsHqzLcFB3NBS6Ao2pWXfgbmOV-KnhVFzy1XZT5W6Z2G-LgHJ4XpPPcbQp3g6pS_CM3P5voIUR81FLuJforGH7isSo5aFhtwPY"/>
+</div>
+<span class="text-sm font-medium">Jordan Doe</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Jan 28, 2024</span>
+<span class="text-[10px] font-medium text-on-surface-variant uppercase tracking-tighter">Due in 4 days</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                                        Pending
+                                    </span>
+</td>
+<td class="px-8 py-5 text-right">
+<button class="text-primary text-xs font-bold px-3 py-1.5 rounded-md hover:bg-primary/5 transition-all outline outline-1 outline-outline-variant/30">
+                                        Mark as Submitted
+                                    </button>
+</td>
+</tr>
+<!-- Row 3: Submitted -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Node.js Performance Audit</span>
+<span class="text-[11px] text-on-surface-variant">Tech Standards</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<img alt="Assigned User" class="w-full h-full object-cover" data-alt="avatar of a middle-aged professional woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwApIJrUaJVjhaYeprFtIEHFjr2c9qhpSV1NIW-ALP1iDoonrW1yFezEmPjTLa6JOcVxsC8qvrNXbzuJ2TWTRS-xPhd5dCzNKZB80jmkUbgK5uHPpCNBz0ilXZ-jefGf88fIW9g5Qo5_qK8SbjtdYcIXAAsnNU-XnNs6NjAHdOngmWjNF4ZfzxjYabZHuYjq9pbBXKLfZJH2voLH2vFzQu5yNGfHU5MbGklKszxZi5va44U5ePAqQtJ3vWSy8r4UDRL3wesjp8OvFl"/>
+</div>
+<span class="text-sm font-medium">Sarah Lee</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface-variant">Jan 15, 2024</span>
+<span class="text-[10px] font-medium text-tertiary uppercase tracking-tighter">Completed Early</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                                        Submitted
+                                    </span>
+</td>
+<td class="px-8 py-5 text-right opacity-40">
+<button class="text-on-surface-variant text-xs font-bold px-3 py-1.5 rounded-md flex items-center gap-1 ml-auto" disabled="">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check</span>
+                                        Finalized
+                                    </button>
+</td>
+</tr>
+<!-- Row 4: Pending -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Frontend Accessibility Checklist</span>
+<span class="text-[11px] text-on-surface-variant">UI/UX Compliance</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<img alt="Assigned User" class="w-full h-full object-cover" data-alt="avatar of a creative designer with artistic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLYx6YjGnIzsmlLGQyqXs5fOidtaUI0y_mcTU7aKe2cimVXdW8YLscN4eE1YahLvL25EVJ41OOeqA5_8MZoNy0tAknuIhAC9oVL6QafLAyymEh3jV22btSnlOFjQZBDyUsGnDnYZG1_exXJzeezW0U3dMCYvjNX37V0IWbT68lstvHHcj5Vr3hhDlM-i1VYatCUCtQYDpH31yHwjoiB5Z-hT5fyobNWVCa31f3razSGDUhoYDUv5vzErEp1J43h6htwaXKRsAHji65"/>
+</div>
+<span class="text-sm font-medium">Casey Wright</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Feb 02, 2024</span>
+<span class="text-[10px] font-medium text-on-surface-variant uppercase tracking-tighter">9 Days Remaining</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                                        Pending
+                                    </span>
+</td>
+<td class="px-8 py-5 text-right">
+<button class="text-primary text-xs font-bold px-3 py-1.5 rounded-md hover:bg-primary/5 transition-all outline outline-1 outline-outline-variant/30">
+                                        Mark as Submitted
+                                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer -->
+<div class="px-8 py-4 bg-surface-container-low/30 border-t border-outline-variant/10 flex justify-between items-center">
+<span class="text-xs text-on-surface-variant">Showing 4 of 28 compliance records</span>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:bg-surface-container-highest rounded transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-xl">chevron_left</span>
+</button>
+<span class="text-xs font-bold px-2 text-on-surface">1</span>
+<button class="p-1 hover:bg-surface-container-highest rounded transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-xl">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Bottom Insight Section (Glassmorphism Sidebar/Panel style) -->
+<div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="lg:col-span-2 space-y-6">
+<h3 class="text-lg font-extrabold text-on-surface">Upcoming Deadlines</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="p-5 bg-white border-l-4 border-primary rounded-xl shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<span class="text-[10px] font-bold bg-error-container text-on-error-container px-2 py-0.5 rounded uppercase">Urgent</span>
+<span class="text-xs font-bold text-on-surface-variant">Due tomorrow</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface mb-1">Infrastructure Load Test Results</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Required documentation for the Q1 scale-out strategy approval.</p>
+</div>
+<div class="p-5 bg-white border-l-4 border-amber-400 rounded-xl shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded uppercase">Standard</span>
+<span class="text-xs font-bold text-on-surface-variant">Due in 3 days</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface mb-1">Weekly Security Patch Report</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Summary of all high-priority vulnerabilities patched this week.</p>
+</div>
+</div>
+</div>
+<div class="bg-[#1b247f] text-white p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between">
+<div class="relative z-10">
+<span class="material-symbols-outlined text-4xl text-white/40 mb-4">auto_awesome</span>
+<h3 class="text-xl font-bold mb-2">Need Help?</h3>
+<p class="text-sm text-white/70 leading-relaxed mb-6">Our AI Assistant can pre-fill certain compliance fields based on your latest JIRA updates.</p>
+</div>
+<button class="relative z-10 w-full py-3 bg-white text-[#1b247f] font-bold rounded-lg text-sm hover:bg-slate-100 transition-colors">
+                        Activate AI Autofill
+                    </button>
+<!-- Background aesthetic element -->
+<div class="absolute -bottom-8 -right-8 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

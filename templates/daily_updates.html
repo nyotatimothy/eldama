@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block page_title %}Daily Updates{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="mb-6">
+    <h1 class="text-3xl font-extrabold">Daily Updates</h1>
+    <p class="text-sm text-[#5e3f3c] mt-1">Submit updates and review the latest team feed.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section class="bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <h2 class="text-xl font-bold mb-4">Submit Update</h2>
+      <form id="updateForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Engineer</label>
+          <select id="engineerId" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Date</label>
+          <input id="updateDate" type="date" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Project (optional)</label>
+          <select id="projectId" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]">
+            <option value="">Auto-detect from text</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Update Text</label>
+          <textarea id="updateText" rows="5" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required></textarea>
+        </div>
+        <button type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Submit</button>
+      </form>
+      <div id="submitResult" class="mt-4 text-sm"></div>
+    </section>
+
+    <section class="bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold">Recent Feed</h2>
+        <button id="refreshFeed" class="text-sm font-semibold text-[#bb0014]">Refresh</button>
+      </div>
+      <div id="updatesFeed" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <section class="mt-6 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold">GitHub Story Thread</h2>
+      <p id="issueDigestMeta" class="text-xs text-[#5e3f3c]"></p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="issueDigestCards"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const engineerEl = document.getElementById('engineerId');
+const projectEl = document.getElementById('projectId');
+const dateEl = document.getElementById('updateDate');
+const textEl = document.getElementById('updateText');
+const resultEl = document.getElementById('submitResult');
+const feedEl = document.getElementById('updatesFeed');
+const issueDigestCardsEl = document.getElementById('issueDigestCards');
+const issueDigestMetaEl = document.getElementById('issueDigestMeta');
+
+dateEl.value = new Date().toISOString().slice(0, 10);
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function showFriendlyError(target, message) {
+  target.innerHTML = `<p class="text-sm text-red-700">${esc(message || 'Unable to load data right now. Please try again.')}</p>`;
+}
+
+function digestCard(title, items, emptyText){
+  if(!Array.isArray(items) || !items.length){
+    return `<article class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]"><p class="text-sm font-semibold mb-2">${esc(title)}</p><p class="text-xs text-[#5e3f3c]">${esc(emptyText)}</p></article>`;
+  }
+  return `<article class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]"><p class="text-sm font-semibold mb-2">${esc(title)}</p>${items.slice(0,4).map((item)=>`<div class="mb-2 last:mb-0"><a href="${esc(item.html_url || '#')}" target="_blank" rel="noopener" class="text-sm text-[#000767] hover:underline">${esc(item.title || 'Untitled')}</a><p class="text-xs text-[#5e3f3c]">${esc(item.project_name || item.repo_name || 'Unlinked')} · ${esc(item.status || '-')}</p></div>`).join('')}</article>`;
+}
+
+async function loadIssueDigest(){
+  const engineerId = Number(engineerEl.value || 0);
+  if(!engineerId){
+    issueDigestCardsEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Select an engineer to load issue story.</p>';
+    issueDigestMetaEl.textContent = '';
+    return;
+  }
+
+  issueDigestCardsEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading issue story...</p>';
+  issueDigestMetaEl.textContent = '';
+
+  try {
+    const res = await fetch(`/engineers/${engineerId}/issue-digest`);
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || `Failed to load issue digest (${res.status})`);
+
+    const counts = payload.counts || {};
+    issueDigestMetaEl.textContent = `Matched ${counts.total || 0} deduplicated issue(s)`;
+    issueDigestCardsEl.innerHTML = [
+      digestCard('Recent Updates', payload.recent_updates, 'No recent closed/completed issues'),
+      digestCard('Current Tasks', payload.current_tasks, 'No active in-progress issues'),
+      digestCard('Blockers', payload.blockers, 'No blockers tagged right now'),
+      digestCard('Upcoming Tasks', payload.upcoming_tasks, 'No queued backlog issues'),
+    ].join('');
+  } catch(err) {
+    issueDigestCardsEl.innerHTML = `<p class="text-sm text-red-700">${esc(err.message || 'Unable to load issue digest.')}</p>`;
+    issueDigestMetaEl.textContent = '';
+  }
+}
+
+async function loadEngineers(){
+  try {
+    const res = await fetch('/engineers');
+    if(!res.ok) throw new Error(`Failed to load engineers (${res.status})`);
+    const payload = await res.json();
+    const items = Array.isArray(payload.items)?payload.items:[];
+    if(!items.length){
+      engineerEl.innerHTML = '<option value="">No engineers available</option>';
+      return;
+    }
+    engineerEl.innerHTML = items.map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.role||'Role')})</option>`).join('');
+    // Auto-select logged-in engineer
+    const myId = {{ current_user.id if current_user else 'null' }};
+    if(myId) engineerEl.value = myId;
+  } catch(err) {
+    engineerEl.innerHTML = '<option value="">Unable to load engineers</option>';
+    showFriendlyError(resultEl, err.message);
+  }
+}
+
+async function loadProjects(){
+  try {
+    const res = await fetch('/projects');
+    if(!res.ok) throw new Error(`Failed to load projects (${res.status})`);
+    const payload = await res.json();
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    projectEl.innerHTML = '<option value="">Auto-detect from text</option>' +
+      items.map(p => `<option value="${p.id}">${esc(p.name)}${p.client_name ? ` (${esc(p.client_name)})` : ''}</option>`).join('');
+  } catch(err) {
+    projectEl.innerHTML = '<option value="">Auto-detect from text</option>';
+    showFriendlyError(resultEl, err.message);
+  }
+}
+
+async function loadFeed(){
+  feedEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading...</p>';
+  try {
+    const res = await fetch('/updates');
+    if(!res.ok) throw new Error(`Failed to load updates (${res.status})`);
+    const payload = await res.json();
+    const items = Array.isArray(payload.items)?payload.items:[];
+    if(!items.length){
+      feedEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No updates yet.</p>';
+      return;
+    }
+    feedEl.innerHTML = items.slice(0,20).map(u=>`<article class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]"><div class="flex justify-between gap-3 mb-1"><p class="text-sm font-semibold">${esc(u.engineer_name||'Unknown')}</p><p class="text-xs text-[#5e3f3c]">${esc(u.update_date||'')}</p></div><p class="text-xs text-[#5e3f3c] mb-1">${esc(u.project_name||'No project')}</p><p class="text-sm">${esc(u.update_text||'')}</p></article>`).join('');
+  } catch(err) {
+    showFriendlyError(feedEl, err.message);
+  }
+}
+
+document.getElementById('updateForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  resultEl.textContent = 'Submitting...';
+  resultEl.className = 'mt-4 text-sm text-[#5e3f3c]';
+  try {
+    const body = { engineer_id: Number(engineerEl.value), update_text: textEl.value.trim(), date: dateEl.value };
+    if (projectEl.value) {
+      body.project_id = Number(projectEl.value);
+    }
+    const res = await fetch('/updates', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const payload = await res.json();
+    if(!res.ok){
+      resultEl.textContent = payload.error || 'Failed to submit update.';
+      resultEl.className = 'mt-4 text-sm text-red-700';
+      return;
+    }
+    const update = payload.update || {};
+    let msg = payload.message || 'Update saved.';
+    if(update.requires_confirmation){
+      msg += ` Matched project: ${update.matched_project || 'unknown'}.`;
+    }
+    resultEl.textContent = msg;
+    resultEl.className = 'mt-4 text-sm text-green-700';
+    textEl.value = '';
+    await loadFeed();
+  } catch(err) {
+    resultEl.textContent = err.message || 'Failed to submit update.';
+    resultEl.className = 'mt-4 text-sm text-red-700';
+  }
+});
+
+document.getElementById('refreshFeed').addEventListener('click', loadFeed);
+engineerEl.addEventListener('change', loadIssueDigest);
+document.addEventListener('DOMContentLoaded', async ()=>{ await loadEngineers(); await loadProjects(); await loadFeed(); await loadIssueDigest(); });
+</script>
+{% endblock %}

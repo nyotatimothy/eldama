@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block page_title %}Daily Standup{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="flex items-end justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold">Daily Standup</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Live team status &mdash; updated every time this page loads.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="standupDateBadge" class="text-xs font-semibold bg-[#1b247f]/10 text-[#1b247f] px-3 py-1.5 rounded-full">Loading&hellip;</span>
+      <button id="generateReportBtn" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold text-sm">Generate Report</button>
+      <button id="refreshStandupBtn" class="bg-[#000767] text-white rounded-lg px-4 py-2 font-semibold text-sm">Refresh</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+    <section class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <span class="text-green-600">✅</span> Updated Today
+        </h2>
+        <span id="updatedMeta" class="text-xs font-semibold text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-full">-</span>
+      </div>
+      <div id="updatedList" class="space-y-3">
+        <p class="text-sm text-[#5e3f3c]">Loading&hellip;</p>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <span class="text-red-600">❌</span> No Update Yet
+        </h2>
+        <span id="notUpdatedMeta" class="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded-full">-</span>
+      </div>
+      <div id="notUpdatedList" class="space-y-2">
+        <p class="text-sm text-[#5e3f3c]">Loading&hellip;</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <section class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <span class="text-amber-500">⚠️</span> Active Blockers
+        </h2>
+        <span id="blockersMeta" class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full">-</span>
+      </div>
+      <div id="blockersList" class="space-y-3">
+        <p class="text-sm text-[#5e3f3c]">Loading&hellip;</p>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <span class="text-blue-600">📅</span> Upcoming Deadlines
+        </h2>
+        <span id="deadlinesMeta" class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-1 rounded-full">-</span>
+      </div>
+      <div id="deadlinesList" class="space-y-3">
+        <p class="text-sm text-[#5e3f3c]">Loading&hellip;</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="reportOverlay" class="fixed inset-0 z-[200] hidden" aria-hidden="true">
+  <div class="absolute inset-0 bg-[#000767]/65" id="reportBackdrop"></div>
+  <div class="relative min-h-screen flex items-start justify-center p-4 pt-10 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-xl bg-white shadow-[0px_16px_40px_rgba(0,7,103,0.28)] border border-[#e8bcb7]/45">
+      <div class="px-6 py-4 border-b border-[#e8bcb7]/45 bg-[#000767] flex items-center justify-between rounded-t-xl">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">📋 Standup Report</h3>
+          <p id="reportModalDate" class="text-xs text-blue-200 mt-0.5"></p>
+        </div>
+        <button id="reportCloseBtn" class="text-white/70 hover:text-white text-2xl leading-none font-light">&times;</button>
+      </div>
+      <div class="px-6 py-5">
+        <pre id="reportText" class="text-sm font-mono whitespace-pre-wrap leading-relaxed text-[#000767] bg-[#f4f2ff] rounded-lg p-4 max-h-[60vh] overflow-y-auto"></pre>
+        <div class="mt-4 flex justify-end">
+          <button id="copyReportBtn" class="bg-[#1b247f] text-white rounded-lg px-4 py-2 text-sm font-semibold">Copy to Clipboard</button>
+        </div>
+        <p id="copyFeedback" class="text-xs text-green-700 mt-2 text-right hidden">Copied!</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const updatedListEl = document.getElementById('updatedList');
+const notUpdatedListEl = document.getElementById('notUpdatedList');
+const blockersListEl = document.getElementById('blockersList');
+const deadlinesListEl = document.getElementById('deadlinesList');
+const updatedMetaEl = document.getElementById('updatedMeta');
+const notUpdatedMetaEl = document.getElementById('notUpdatedMeta');
+const blockersMetaEl = document.getElementById('blockersMeta');
+const deadlinesMetaEl = document.getElementById('deadlinesMeta');
+const standupDateBadgeEl = document.getElementById('standupDateBadge');
+const reportOverlayEl = document.getElementById('reportOverlay');
+const reportTextEl = document.getElementById('reportText');
+const reportModalDateEl = document.getElementById('reportModalDate');
+const copyFeedbackEl = document.getElementById('copyFeedback');
+
+function esc(v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function formatDate(val) {
+  if (!val) return '';
+  const d = new Date(val);
+  if (isNaN(d)) return val;
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function openModal() {
+  reportOverlayEl.classList.remove('hidden');
+  reportOverlayEl.setAttribute('aria-hidden', 'false');
+}
+
+function closeModal() {
+  reportOverlayEl.classList.add('hidden');
+  reportOverlayEl.setAttribute('aria-hidden', 'true');
+  copyFeedbackEl.classList.add('hidden');
+}
+
+function renderUpdated(items) {
+  updatedMetaEl.textContent = `${items.length} logged`;
+  if (!items.length) {
+    updatedListEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No updates logged yet today.</p>';
+    return;
+  }
+  updatedListEl.innerHTML = items.map(u => `
+    <article class="rounded-lg border border-green-200 bg-green-50 p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <a href="/engineers-page/${u.engineer_id || ''}" class="text-sm font-bold text-[#000767] hover:underline">${esc(u.engineer_name)}</a>
+        <a href="${u.project_id ? '/projects-page/' + u.project_id : '/projects-page'}" class="text-xs text-[#1b247f] font-semibold hover:underline">${esc(u.project_name)}</a>
+      </div>
+      <p class="text-sm text-[#000767]">${esc(u.update_text)}</p>
+      ${u.created_at ? `<p class="text-xs text-[#5e3f3c] mt-1">Logged at ${esc(formatDate(u.created_at))}</p>` : ''}
+    </article>
+  `).join('');
+}
+
+function renderNotUpdated(items) {
+  notUpdatedMetaEl.textContent = `${items.length} pending`;
+  if (!items.length) {
+    notUpdatedListEl.innerHTML = '<p class="text-sm text-green-700 font-semibold">&#10003; Everyone has logged an update today!</p>';
+    return;
+  }
+  notUpdatedListEl.innerHTML = `
+    <div class="rounded-lg border border-red-200 bg-red-50 p-3">
+      <ul class="space-y-1">
+        ${items.map(u => `
+          <li class="flex items-center gap-2 text-sm text-red-800">
+            <span class="text-red-500">&#9679;</span>
+            <a href="/engineers-page/${u.engineer_id || ''}" class="font-semibold hover:underline">${esc(u.engineer_name)}</a>
+          </li>
+        `).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+function renderBlockers(items) {
+  blockersMetaEl.textContent = `${items.length} active`;
+  if (!items.length) {
+    blockersListEl.innerHTML = '<p class="text-sm text-green-700 font-semibold">&#10003; No blockers today.</p>';
+    return;
+  }
+  blockersListEl.innerHTML = items.map(b => `
+    <article class="rounded-lg border border-amber-300 bg-amber-50 p-3">
+      <div class="flex flex-wrap items-center gap-2 mb-1">
+        <a href="/engineers-page/${b.engineer_id || ''}" class="text-sm font-bold text-[#000767] hover:underline">${esc(b.engineer_name)}</a>
+        <span class="text-xs text-[#5e3f3c]">on</span>
+        <a href="${b.project_id ? '/projects-page/' + b.project_id : '/projects-page'}" class="text-xs text-[#1b247f] font-semibold hover:underline">${esc(b.project_name)}</a>
+      </div>
+      <p class="text-sm text-amber-900">${esc(b.update_text)}</p>
+    </article>
+  `).join('');
+}
+
+function renderDeadlines(items) {
+  deadlinesMetaEl.textContent = `${items.length} upcoming`;
+  if (!items.length) {
+    deadlinesListEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No compliance deadlines in the next 3 days.</p>';
+    return;
+  }
+  deadlinesListEl.innerHTML = items.map(d => {
+    const days = d.days_until_due;
+    const urgency = days === 0 ? 'text-red-700 bg-red-50 border-red-200' : days === 1 ? 'text-orange-700 bg-orange-50 border-orange-200' : 'text-blue-700 bg-blue-50 border-blue-200';
+    const dueLabel = days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due in ${days} days`;
+    return `
+      <article class="rounded-lg border p-3 ${urgency}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-bold">${esc(d.form_name)}</p>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${urgency}">${esc(dueLabel)}</span>
+        </div>
+        <p class="text-xs mt-1">${esc(d.engineer_name)} &mdash; ${esc(d.project_name)}</p>
+      </article>
+    `;
+  }).join('');
+}
+
+async function loadStandup() {
+  try {
+    const res = await fetch('/standup/generate', { method: 'POST' });
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    const d = new Date(data.date + 'T00:00:00');
+    standupDateBadgeEl.textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    renderUpdated(data.updated || []);
+    renderNotUpdated(data.not_updated || []);
+    renderBlockers(data.blockers || []);
+    renderDeadlines(data.upcoming_deadlines || []);
+
+    reportTextEl.textContent = data.report_text || '';
+    reportModalDateEl.textContent = standupDateBadgeEl.textContent;
+  } catch (err) {
+    const errHtml = `<p class="text-sm text-red-700">${esc(err.message || 'Failed to load standup data.')}</p>`;
+    updatedListEl.innerHTML = errHtml;
+    notUpdatedListEl.innerHTML = errHtml;
+    blockersListEl.innerHTML = errHtml;
+    deadlinesListEl.innerHTML = errHtml;
+    standupDateBadgeEl.textContent = 'Error loading data';
+  }
+}
+
+document.getElementById('generateReportBtn').addEventListener('click', openModal);
+document.getElementById('reportBackdrop').addEventListener('click', closeModal);
+document.getElementById('reportCloseBtn').addEventListener('click', closeModal);
+document.getElementById('refreshStandupBtn').addEventListener('click', loadStandup);
+
+document.getElementById('copyReportBtn').addEventListener('click', async () => {
+  const text = reportTextEl.textContent || '';
+  try {
+    await navigator.clipboard.writeText(text);
+    copyFeedbackEl.classList.remove('hidden');
+    setTimeout(() => copyFeedbackEl.classList.add('hidden'), 2500);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    copyFeedbackEl.classList.remove('hidden');
+    setTimeout(() => copyFeedbackEl.classList.add('hidden'), 2500);
+  }
+});
+
+document.addEventListener('DOMContentLoaded', loadStandup);
+</script>
+{% endblock %}

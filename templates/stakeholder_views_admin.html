@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+
+{% block page_title %}Stakeholder Views Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-extrabold text-[#000767]">Stakeholder View Management</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Create dynamic stakeholder views, assign them, and generate AI summaries.</p>
+    </div>
+    <a href="/stakeholders-page" class="rounded-full px-4 py-2 text-sm font-semibold border border-[#e8bcb7] text-[#000767]">Back to Stakeholders</a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-1 app-card rounded-xl p-5 border border-[#e8bcb7]/40">
+      <h2 class="text-lg font-bold text-[#000767] mb-3">Create / Edit View</h2>
+      <form id="viewForm" class="space-y-3">
+        <input type="hidden" id="viewId" />
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">View Name</label>
+          <input id="viewName" class="app-input" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Description</label>
+          <textarea id="viewDescription" rows="2" class="app-input"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Project Name</label>
+          <select id="projectScope" class="app-input" required>
+            <option value="">Select project scope</option>
+          </select>
+          <p class="mt-2 text-xs text-[#5e3f3c]">Each stakeholder view is currently scoped to one project.</p>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button id="saveViewBtn" type="submit" class="bg-[#000767] text-white rounded-lg px-4 py-2 text-sm font-semibold">Save View</button>
+          <button id="resetViewBtn" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold border border-[#e8bcb7]">Reset</button>
+        </div>
+      </form>
+      <p id="viewMsg" class="mt-3 text-sm"></p>
+    </section>
+
+    <section class="lg:col-span-2 app-card rounded-xl p-5 border border-[#e8bcb7]/40">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-[#000767]">Configured Views</h2>
+        <button id="refreshViewsBtn" class="text-sm font-semibold text-[#bb0014]">Refresh</button>
+      </div>
+      <div class="app-table-shell rounded-lg border border-[#e8bcb7]/40 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="app-table-head">
+            <tr>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">View</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Rules</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Assignments</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="viewsBody" class="divide-y divide-[#e8bcb7]/40">
+            <tr><td colspan="4" class="px-4 py-3 text-sm text-[#5e3f3c]">Loading views...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section class="app-card rounded-xl p-5 border border-[#e8bcb7]/40">
+      <h2 class="text-lg font-bold text-[#000767] mb-3">Assignment + Credentials</h2>
+      <form id="assignmentForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Stakeholder</label>
+          <select id="assignStakeholder" class="app-input" required></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">View</label>
+          <select id="assignView" class="app-input" multiple size="6" required></select>
+          <p class="mt-2 text-xs text-[#5e3f3c]">You can select multiple views and assign them in one action.</p>
+        </div>
+        <button id="assignViewBtn" type="submit" class="bg-[#000767] text-white rounded-lg px-4 py-2 text-sm font-semibold">Assign View</button>
+      </form>
+
+      <hr class="my-4 border-[#e8bcb7]/50" />
+
+      <form id="credForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Stakeholder</label>
+          <select id="credStakeholder" class="app-input" required></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Username</label>
+          <input id="credUsername" class="app-input" placeholder="first name" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Phone Password</label>
+          <input id="credPhone" class="app-input" placeholder="07********" required />
+        </div>
+        <button id="saveCredBtn" type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 text-sm font-semibold">Save Credentials</button>
+      </form>
+      <p id="assignMsg" class="mt-3 text-sm"></p>
+    </section>
+
+    <section class="app-card rounded-xl p-5 border border-[#e8bcb7]/40">
+      <h2 class="text-lg font-bold text-[#000767] mb-3">Preview + AI Summary</h2>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Stakeholder</label>
+          <select id="previewStakeholder" class="app-input"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">View</label>
+          <select id="previewView" class="app-input"></select>
+        </div>
+        <div class="flex gap-2">
+          <button id="previewBtn" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold border border-[#1b247f] text-[#1b247f]">Preview</button>
+          <button id="genSummaryBtn" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold bg-[#000767] text-white">Generate AI Summary</button>
+        </div>
+      </div>
+
+      <div id="previewOut" class="app-card mt-4 p-4 rounded-lg bg-[#fbf8ff] border border-[#e8bcb7]/40 text-sm text-[#2f2f2f]"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const rulesWrap = document.getElementById('rulesWrap');
+  const viewForm = document.getElementById('viewForm');
+  const viewMsg = document.getElementById('viewMsg');
+  const viewsBody = document.getElementById('viewsBody');
+  const assignMsg = document.getElementById('assignMsg');
+  const previewOut = document.getElementById('previewOut');
+  const projectScopeEl = document.getElementById('projectScope');
+  const saveViewBtn = document.getElementById('saveViewBtn');
+  const assignViewBtn = document.getElementById('assignViewBtn');
+  const saveCredBtn = document.getElementById('saveCredBtn');
+  const refreshViewsBtn = document.getElementById('refreshViewsBtn');
+  const previewBtn = document.getElementById('previewBtn');
+  const genSummaryBtn = document.getElementById('genSummaryBtn');
+
+  let views = [];
+  let stakeholders = [];
+  let projects = [];
+  let assignScopedViews = [];
+  let previewScopedViews = [];
+
+  function esc(v){ return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function collectRules() {
+    const selectedProject = (projectScopeEl.value || '').trim();
+    if (!selectedProject) return [];
+    return [{ key: 'project_name', value: selectedProject }];
+  }
+
+  function setMsg(el, msg, ok=false){
+    el.textContent = msg || '';
+    el.className = ok ? 'mt-3 text-sm text-green-700' : 'mt-3 text-sm text-red-700';
+  }
+
+  function fillStakeholderSelect(id) {
+    const el = document.getElementById(id);
+    el.innerHTML = '<option value="">Select stakeholder</option>' +
+      stakeholders.map((s) => `<option value="${s.id}">${esc(s.name)}${s.organisation ? ' (' + esc(s.organisation) + ')' : ''}</option>`).join('');
+    el.value = '';
+  }
+
+  function fillViewSelect(id, sourceViews) {
+    const el = document.getElementById(id);
+    const list = Array.isArray(sourceViews) ? sourceViews : [];
+
+    if (id === 'assignView') {
+      if (!list.length) {
+        el.innerHTML = '<option value="">Select stakeholder first</option>';
+        return;
+      }
+      el.innerHTML = list.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
+      return;
+    }
+
+    if (!list.length) {
+      el.innerHTML = '<option value="">Select stakeholder first</option>';
+      return;
+    }
+
+    el.innerHTML = '<option value="">Select view</option>' + list.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
+    el.value = '';
+  }
+
+  async function loadScopedViewsFor(stakeholderId, target) {
+    if (!stakeholderId) {
+      if (target === 'assign') {
+        assignScopedViews = [];
+        fillViewSelect('assignView', assignScopedViews);
+      } else {
+        previewScopedViews = [];
+        fillViewSelect('previewView', previewScopedViews);
+      }
+      return;
+    }
+
+    const r = await fetch(`/admin/stakeholder-views?stakeholder_id=${stakeholderId}`);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Failed to load scoped views');
+
+    if (target === 'assign') {
+      assignScopedViews = data.items || [];
+      fillViewSelect('assignView', assignScopedViews);
+    } else {
+      previewScopedViews = data.items || [];
+      fillViewSelect('previewView', previewScopedViews);
+    }
+  }
+
+  function projectRuleText(view) {
+    const projectRule = (view.rules || []).find((r) => String(r.rule_key || '').toLowerCase() === 'project_name');
+    if (!projectRule || !projectRule.rule_value) return '-';
+    return `project_name=${esc(projectRule.rule_value)}`;
+  }
+
+  function fillProjectScopeSelect() {
+    projectScopeEl.innerHTML = '<option value="">Select project scope</option>' +
+      projects.map((p) => `<option value="${esc(p.name)}">${esc(p.name)}${p.client ? ' (' + esc(p.client) + ')' : ''}</option>`).join('');
+  }
+
+  async function withBusy(button, busyText, action) {
+    const original = button.textContent;
+    button.disabled = true;
+    button.textContent = busyText;
+    button.classList.add('opacity-70', 'cursor-not-allowed');
+    try {
+      return await action();
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+      button.classList.remove('opacity-70', 'cursor-not-allowed');
+    }
+  }
+
+  async function loadStakeholders() {
+    const r = await fetch('/stakeholders');
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Failed to load stakeholders');
+    stakeholders = data.items || [];
+    ['assignStakeholder','credStakeholder','previewStakeholder'].forEach(fillStakeholderSelect);
+  }
+
+  async function loadProjects() {
+    const r = await fetch('/api/projects');
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Failed to load projects');
+    projects = data.items || [];
+    fillProjectScopeSelect();
+  }
+
+  async function loadViews() {
+    const r = await fetch('/admin/stakeholder-views');
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Failed to load views');
+    views = data.items || [];
+
+    viewsBody.innerHTML = views.length ? views.map((v) => `
+      <tr>
+        <td class="px-4 py-3">
+          <div class="font-semibold text-[#000767]">${esc(v.name)}</div>
+          <div class="text-xs text-[#5e3f3c]">${esc(v.description || '')}</div>
+        </td>
+        <td class="px-4 py-3 text-xs text-[#5e3f3c]">${projectRuleText(v)}</td>
+        <td class="px-4 py-3 text-sm text-[#5e3f3c]">${v.stakeholder_count || 0}</td>
+        <td class="px-4 py-3">
+          <div class="flex gap-2">
+            <button class="edit-view rounded-lg px-3 py-1 text-xs border border-[#e8bcb7]/50" data-id="${v.id}">Edit</button>
+            <button class="delete-view rounded-lg px-3 py-1 text-xs border border-red-300 text-red-700" data-id="${v.id}">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="px-4 py-3 text-sm text-[#5e3f3c]">No views yet.</td></tr>';
+
+    viewsBody.querySelectorAll('.edit-view').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.id);
+        const view = views.find((x) => x.id === id);
+        if (!view) return;
+        document.getElementById('viewId').value = String(view.id);
+        document.getElementById('viewName').value = view.name || '';
+        document.getElementById('viewDescription').value = view.description || '';
+        const projectRule = (view.rules || []).find((r) => String(r.rule_key || '').toLowerCase() === 'project_name');
+        projectScopeEl.value = (projectRule && projectRule.rule_value) ? projectRule.rule_value : '';
+      });
+    });
+
+    viewsBody.querySelectorAll('.delete-view').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.id);
+        showConfirm('Delete this stakeholder view?', async () => {
+          await withBusy(btn, 'Deleting...', async () => {
+            const r = await fetch(`/admin/stakeholder-views/${id}`, { method: 'DELETE' });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error || 'Delete failed');
+            setMsg(viewMsg, 'View deleted.', true);
+            await loadViews();
+            const assignStakeholderId = Number(document.getElementById('assignStakeholder').value || '0');
+            const previewStakeholderId = Number(document.getElementById('previewStakeholder').value || '0');
+            await loadScopedViewsFor(assignStakeholderId, 'assign');
+            await loadScopedViewsFor(previewStakeholderId, 'preview');
+          });
+        });
+      });
+    });
+  }
+
+  document.getElementById('resetViewBtn').addEventListener('click', () => {
+    document.getElementById('viewId').value = '';
+    document.getElementById('viewName').value = '';
+    document.getElementById('viewDescription').value = '';
+    projectScopeEl.value = '';
+  });
+
+  viewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withBusy(saveViewBtn, 'Saving...', async () => {
+      const id = Number(document.getElementById('viewId').value || '0');
+      const payload = {
+        name: document.getElementById('viewName').value.trim(),
+        description: document.getElementById('viewDescription').value.trim(),
+        rules: collectRules(),
+        is_active: true,
+      };
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/admin/stakeholder-views/${id}` : '/admin/stakeholder-views';
+      const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await r.json();
+      if (!r.ok) return setMsg(viewMsg, data.error || 'Save failed');
+      setMsg(viewMsg, 'View saved.', true);
+      document.getElementById('viewId').value = '';
+      await loadViews();
+    });
+  });
+
+  document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withBusy(assignViewBtn, 'Assigning...', async () => {
+      const stakeholderId = Number(document.getElementById('assignStakeholder').value || '0');
+      const selectedViewIds = Array.from(document.getElementById('assignView').selectedOptions)
+        .map((opt) => Number(opt.value || '0'))
+        .filter((id) => id > 0);
+
+      if (!stakeholderId || !selectedViewIds.length) {
+        return setMsg(assignMsg, 'Select stakeholder and at least one view.');
+      }
+
+      for (const viewId of selectedViewIds) {
+        const r = await fetch(`/admin/stakeholder-views/${viewId}/assign`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stakeholder_id: stakeholderId })
+        });
+        const data = await r.json();
+        if (!r.ok) return setMsg(assignMsg, data.error || 'Assignment failed');
+      }
+
+      setMsg(assignMsg, `Assigned ${selectedViewIds.length} view(s).`, true);
+      await loadViews();
+    });
+  });
+
+  document.getElementById('credForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withBusy(saveCredBtn, 'Saving...', async () => {
+      const stakeholderId = Number(document.getElementById('credStakeholder').value || '0');
+      const payload = {
+        login_username: document.getElementById('credUsername').value.trim().toLowerCase(),
+        phone_number: document.getElementById('credPhone').value.trim(),
+      };
+      const r = await fetch(`/admin/stakeholders/${stakeholderId}/credentials`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      const data = await r.json();
+      if (!r.ok) return setMsg(assignMsg, data.error || 'Credential save failed');
+      setMsg(assignMsg, 'Stakeholder credentials updated.', true);
+    });
+  });
+
+  previewBtn.addEventListener('click', async () => {
+    await withBusy(previewBtn, 'Loading...', async () => {
+      const stakeholderId = Number(document.getElementById('previewStakeholder').value || '0');
+      const viewId = Number(document.getElementById('previewView').value || '0');
+      if (!stakeholderId || !viewId) {
+        previewOut.textContent = 'Select stakeholder and view first.';
+        return;
+      }
+      const r = await fetch(`/admin/stakeholder-views/${viewId}/preview?stakeholder_id=${stakeholderId}`);
+      const data = await r.json();
+      if (!r.ok) {
+        previewOut.textContent = data.error || 'Preview failed';
+        return;
+      }
+      const s = data.summary || {};
+      previewOut.innerHTML = `
+        <div class="font-semibold text-[#000767] mb-2">Preview Metrics</div>
+        <div>Projects: ${s.projects_total || 0}</div>
+        <div>Issues: ${s.issues_total || 0}</div>
+        <div>Open: ${s.issues_open || 0}</div>
+        <div>Closed: ${s.issues_closed || 0}</div>
+        <div>Blocked: ${s.blocked_items || 0}</div>
+        <div class="mt-3 text-xs text-[#5e3f3c]">Latest Summary: ${esc((data.latest_summary || {}).generated_at || 'None')}</div>
+      `;
+    });
+  });
+
+  genSummaryBtn.addEventListener('click', async () => {
+    await withBusy(genSummaryBtn, 'Generating...', async () => {
+      const stakeholderId = Number(document.getElementById('previewStakeholder').value || '0');
+      const viewId = Number(document.getElementById('previewView').value || '0');
+      if (!stakeholderId || !viewId) {
+        previewOut.textContent = 'Select stakeholder and view first.';
+        return;
+      }
+      const r = await fetch(`/admin/stakeholder-views/${viewId}/generate-summary`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stakeholder_id: stakeholderId })
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        previewOut.textContent = data.error || 'Summary generation failed';
+        return;
+      }
+      previewOut.innerHTML = `
+        <div class="font-semibold text-[#000767] mb-2">AI Summary Generated (${esc(data.summary_source || 'unknown')})</div>
+        <div class="whitespace-pre-wrap">${esc(data.summary_text || '')}</div>
+        <div class="mt-2 text-xs text-[#5e3f3c]">Generated at: ${esc((data.latest || {}).generated_at || '')}</div>
+      `;
+    });
+  });
+
+  refreshViewsBtn.addEventListener('click', async () => {
+    await withBusy(refreshViewsBtn, 'Refreshing...', async () => {
+      await loadViews();
+      const assignStakeholderId = Number(document.getElementById('assignStakeholder').value || '0');
+      const previewStakeholderId = Number(document.getElementById('previewStakeholder').value || '0');
+      await loadScopedViewsFor(assignStakeholderId, 'assign');
+      await loadScopedViewsFor(previewStakeholderId, 'preview');
+    });
+  });
+
+  document.getElementById('assignStakeholder').addEventListener('change', async (e) => {
+    const stakeholderId = Number(e.target.value || '0');
+    try {
+      await loadScopedViewsFor(stakeholderId, 'assign');
+    } catch (err) {
+      setMsg(assignMsg, err.message || 'Failed to load scoped views');
+    }
+  });
+
+  document.getElementById('previewStakeholder').addEventListener('change', async (e) => {
+    const stakeholderId = Number(e.target.value || '0');
+    try {
+      await loadScopedViewsFor(stakeholderId, 'preview');
+    } catch (err) {
+      previewOut.textContent = err.message || 'Failed to load scoped views';
+    }
+  });
+
+  async function init() {
+    await Promise.all([loadStakeholders(), loadProjects(), loadViews()]);
+    fillViewSelect('assignView', []);
+    fillViewSelect('previewView', []);
+  }
+
+  init().catch((err) => {
+    setMsg(viewMsg, err.message || 'Failed to initialize page');
+  });
+})();
+</script>
+{% endblock %}

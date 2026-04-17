@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Engineers Directory | Tech COE Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#410002",
+                        "tertiary-container": "#007bb5",
+                        "surface-container-low": "#f4f2ff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "secondary": "#5d5f5f",
+                        "on-tertiary-fixed": "#001e30",
+                        "on-surface": "#000767",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#fbf8ff",
+                        "surface": "#fbf8ff",
+                        "surface-variant": "#e0e0ff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "outline-variant": "#e8bcb7",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#e71421",
+                        "background": "#fbf8ff",
+                        "primary-fixed": "#ffdad6",
+                        "on-surface-variant": "#5e3f3c",
+                        "inverse-on-surface": "#f1efff",
+                        "secondary-fixed": "#e2e2e2",
+                        "inverse-surface": "#1b247f",
+                        "surface-container": "#edecff",
+                        "tertiary-fixed": "#cbe6ff",
+                        "outline": "#936e6a",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-high": "#e6e6ff",
+                        "primary": "#bb0014",
+                        "on-tertiary-container": "#fcfcff",
+                        "secondary-container": "#dcdddd",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#006190",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "surface-tint": "#c00015",
+                        "on-background": "#000767",
+                        "surface-dim": "#d5d7ff",
+                        "on-tertiary-fixed-variant": "#004b71",
+                        "on-secondary-fixed-variant": "#454747",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#8ecdff",
+                        "surface-container-highest": "#e0e0ff",
+                        "on-secondary-container": "#5f6161",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-error": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(24px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#1b247f] flex flex-col h-full border-r-0 z-50">
+<div class="px-6 py-8">
+<div class="flex items-center gap-3 mb-10">
+<div class="w-10 h-10 bg-primary-container rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">engineering</span>
+</div>
+<div>
+<h1 class="text-xl font-bold text-white tracking-tight">Tech COE Portal</h1>
+<p class="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-bold">Engineering HQ</p>
+</div>
+</div>
+<nav class="space-y-1">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">folder_managed</span>
+<span class="text-sm font-medium">Projects</span>
+</a>
+<!-- Active Tab: Engineers -->
+<a class="relative text-white font-semibold before:absolute before:left-0 before:w-1 before:h-8 before:bg-[#bb0014] before:rounded-r-full flex items-center gap-3 px-6 py-4" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">engineering</span>
+<span class="text-sm font-medium">Engineers</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">update</span>
+<span class="text-sm font-medium">Daily Updates</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="text-sm font-medium">Compliance</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-sm font-medium">Knowledge Base</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">mail</span>
+<span class="text-sm font-medium">Emails</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="text-sm font-medium">AI Assistant</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto p-6 space-y-1">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-sm font-medium">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 flex-1 flex flex-col min-h-screen">
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-[#fbf8ff]/80 backdrop-blur-md flex justify-between items-center px-8 h-16 w-full">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 transition-all focus:bg-surface-container-lowest" placeholder="Search engineers, skills, or projects..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-slate-500 font-medium text-sm">
+<span class="material-symbols-outlined text-lg">calendar_today</span>
+                    Jan 24, 2024
+                </div>
+<button class="relative p-2 text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<div class="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
+<div class="text-right">
+<p class="text-sm font-bold text-on-surface">Timothy Nyottah</p>
+<p class="text-[10px] text-on-surface-variant font-medium">Senior Director</p>
+</div>
+<img alt="Timothy Nyottah" class="w-10 h-10 rounded-full object-cover border-2 border-primary/10" data-alt="professional portrait of a middle-aged male executive with a confident expression, soft office lighting, modern tech office background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8X-HilV42xE6ZyL5TdrDqSFhVkAssa0XPyY_uD1LA6M3aOv4U-vx2DyMRWEFCVoIm-Mey_cLO_ukU00z7VmgPskFbiGkZDrbB9VmU5JQ5o_qi0i-duQOCvsfF4feaFATHoKD3Atn9lu2guTFYQObnzTbqBoGbNFZgB8Ie_ps-tPilsXNUyJ2at-1eU9jo1UQhwk-C5l0Jhaa-i-owlfuqrqIwNCYqCyuxxIcjOvKkZOtC7o9x_sJ03-r_otZXKiC9GzN7ykaI4OQ3"/>
+</div>
+</div>
+</header>
+<!-- Page Canvas -->
+<div class="pt-24 px-8 pb-12">
+<!-- Page Header Section -->
+<section class="mb-10">
+<div class="flex justify-between items-end">
+<div>
+<h2 class="text-3xl font-extrabold text-on-surface tracking-tight mb-2">Engineers Directory</h2>
+<p class="text-on-surface-variant font-medium max-w-2xl">Manage and explore the Tech COE's talent pool. Filter by specialization, seniority, or project availability.</p>
+</div>
+<div class="flex gap-3">
+<button class="px-5 py-2.5 bg-surface-container-lowest border border-outline-variant/20 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined text-lg">filter_list</span>
+                            Filter
+                        </button>
+<button class="px-6 py-2.5 bg-gradient-to-br from-primary to-primary-container text-white rounded-lg text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">person_add</span>
+                            Add Engineer
+                        </button>
+</div>
+</div>
+</section>
+<!-- Directory Content (Bento Style Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+<!-- Engineer Card 1 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="Sarah Jenkins" class="w-16 h-16 rounded-xl object-cover" data-alt="headshot of a smiling professional woman with curly hair, natural light, minimalist background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg3IJ5ts9KjQlPGhIh5xVrP4mV6uzJA8Yg56eFxT4Pa420DNO_vz1O5aBaApOfjjOLhYneKSJLb_tK8JXKc-zvIigE0vDrlcZvPHvqzYr7TF2Esl9eO3ZeOIFwhQjbDiLXwUJurENtVGi8Ym5Uh_7USdpgfgkLsBIfLjy6pjwv1RSg8pwnXR8qzY3zm1G220loOD7GNYBtJdiD6LkiwLK8IFN8SHaTtRPEPMPYADrVUUun-NyMbPOYQ7c4Dt3TL6GF7JlvwqNRelw2"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-tertiary-container/10 text-tertiary font-bold text-[10px] rounded-full uppercase tracking-wider">Available</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">Sarah Jenkins</h3>
+<p class="text-sm text-on-surface-variant font-medium">Senior Full Stack Engineer</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            s.jenkins@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            4 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 2 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="Marcus Chen" class="w-16 h-16 rounded-xl object-cover" data-alt="portrait of a young asian man in a professional setting, looking at the camera, modern office blur background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9t2OBqPzRw0M2o6p5zZz4AxU-xa5TdGQPm_FeIrZqv8hWjljtGf9tNvZJGdmXUnCdrzewKB5QyeSPZKvZgorqf47TRBfaTMCPaWTZYgaq2pAqh4Z_Q9slEMXUqMk1FpLiWZ-ZkUTKdFVWftWNmPd757g8lxpPm2aw1TcaMMCKWCoNkuMpYh7qUIWG8bIygBT0TYRaoEP_xGbGgs-MvWii7CQe0sb5-99LkKRr0xn76p-JByFBltbgMS9u3yUTn90iRtAuZh81JKYk"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-orange-500 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-primary-container/10 text-primary font-bold text-[10px] rounded-full uppercase tracking-wider">At Risk</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">Marcus Chen</h3>
+<p class="text-sm text-on-surface-variant font-medium">DevOps Architect</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            m.chen@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            2 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 3 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="Elena Rodriguez" class="w-16 h-16 rounded-xl object-cover" data-alt="close up headshot of a female software engineer, intelligent and friendly expression, neutral studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbbKFn7dQ63HOLz83IIDZROFJbUiwzMHtbqG-qwByXazIhqHPazUyVEU72roTVPEhqagbcHNYwrrL637ReXZ89mMZAcVtwSyrWylsqMr72h-s6r3gdAPyUn3NuqsbEZo71KXEbN89JTHIh1DZJxDi9mcIiF5hpfzN8cEfzDLIrI9jfVUksTZZbu51yo0g9kn8BxloxrlB2XiinxALhqUhMHiIWYX-521LCcZPpo6yCjM3Xesc1YP8z2wWQtg49nn_Ev3xT_U8ta_SK"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-tertiary-container/10 text-tertiary font-bold text-[10px] rounded-full uppercase tracking-wider">Available</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">Elena Rodriguez</h3>
+<p class="text-sm text-on-surface-variant font-medium">Frontend Lead</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            e.rod@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            5 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 4 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<div class="w-16 h-16 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-3xl">account_circle</span>
+</div>
+</div>
+<span class="px-3 py-1 bg-slate-100 text-slate-500 font-bold text-[10px] rounded-full uppercase tracking-wider">Busy</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">David Okafor</h3>
+<p class="text-sm text-on-surface-variant font-medium">Cloud Engineer</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            d.okafor@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            3 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 5 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="James Wilson" class="w-16 h-16 rounded-xl object-cover" data-alt="portrait of a bearded man with glasses, professional creative style, soft indoor lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeBNTh1LMi3_xus9SPxEnagVw5OVN7_B5FllPFqzC5UEsO1WZCtmTi0FO3fZaoADtaQo5R_8gH6PK6G7rhn6GD1gne9OwEEJiN8oUb9YlAYIJQ25XnServ0c-Fj6_JSZ9LkCliGNk7UxVgOYIs6uSquwsSysXwDOZitv7mlbIJq2nzX3WD-IEiP0z5FT-gXjkNJ-djGbmLiEcr2k9MwCgHaoaEAoSDHc66Stl0aFLc4WNbpgbV6qHQ_zx8OsaudytaPu0qZu7lY7Xn"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-tertiary-container/10 text-tertiary font-bold text-[10px] rounded-full uppercase tracking-wider">Available</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">James Wilson</h3>
+<p class="text-sm text-on-surface-variant font-medium">Security Engineer</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            j.wilson@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            1 Active Project
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 6 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="Aisha Patel" class="w-16 h-16 rounded-xl object-cover" data-alt="corporate portrait of a professional woman, focused gaze, tech office setting, bright and clean" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDs2aYJFg0Q_TLjG--jZzOKWGacJ00RdBV2XECjGaO8MthBbKg5L4nB_16ksP7z_etYrcYMgtTYkAG4tPh4A4_wp-IlDq4Z6RzZHRTPRK0x3MavTb8-NPn60285aVzXf2uoC2k1g2SM7hu8TDOetcn9A7WxG6Uq3sHpGvVFFHqDw8IZyT6_HVPiG9HS091lKqKYz1YfgZi-8ZMEP10kwJTjVN_GYMigyjpKVTZYNLhRHI_0-LPxwIn9epWeH5qxPMA-zHw1tyGgPAVR"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-tertiary-container/10 text-tertiary font-bold text-[10px] rounded-full uppercase tracking-wider">Available</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">Aisha Patel</h3>
+<p class="text-sm text-on-surface-variant font-medium">Backend Engineer</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            a.patel@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            6 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 7 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="Robert Taylor" class="w-16 h-16 rounded-xl object-cover" data-alt="headshot of a mature male engineer, professional and experienced look, soft window lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALi9sPk0HzlHcF-vxlWPKldV-UufbWNdWQMaHxDUVX-0qaR1xvuVyp3CcW04hhWF7VP-67-bFLATf-R0478ZBXqesRbGz97ygsH-aKCCTfIfbOIxCtu1ZSnchIMZjNgNJfGyQxk7WwzfziupTjfTeNyv-QDCE7IdhH02fn-5z5rRnDIQ-419sSGIljm4dyx78RNzk9u8M_AWOZ-kjztxxTqeFF3j1SalNHTSHQPnnpVGD8v1PCXGu3zkknTyX1LO-7BCmhrmMuXNBa"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-slate-400 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-slate-100 text-slate-500 font-bold text-[10px] rounded-full uppercase tracking-wider">Offline</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">Robert Taylor</h3>
+<p class="text-sm text-on-surface-variant font-medium">Principal Engineer</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            r.taylor@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            2 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+<!-- Engineer Card 8 -->
+<div class="group bg-surface-container-lowest rounded-xl p-6 shadow-[0px_12px_32px_rgba(27,36,127,0.04)] hover:shadow-[0px_12px_32px_rgba(27,36,127,0.08)] transition-all duration-300 border border-transparent hover:border-primary/10">
+<div class="flex justify-between items-start mb-6">
+<div class="relative">
+<img alt="Sophia Kim" class="w-16 h-16 rounded-xl object-cover" data-alt="artistic headshot of a female software developer, modern look, subtle teal lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFqRFoXQxBh9UVYLhCYXY0_dL7HNprcL0Em5dElv6hb_j_hlYUocKlMLv8-cx0B-JBZekdf0qLwIvaU1ARJ4eZ32fCPU_koFWiZSsauqF3e9cuyEEozNayhBocZJV1iXuC01zNm9lARv2uvdMx95e22rLz8dFVs-l-sfvTIyAd3G3GthfiD4eXBXjznVTRDmqxwJC-jmqNPx4-JdiuxMBjGTP3LKrQxLNfLC-wJFbTIVx-hRrmWds7pHRs8Dsl9tx6BKwdjCjt4wzv"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+</div>
+<span class="px-3 py-1 bg-tertiary-container/10 text-tertiary font-bold text-[10px] rounded-full uppercase tracking-wider">Available</span>
+</div>
+<div class="mb-6">
+<h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">Sophia Kim</h3>
+<p class="text-sm text-on-surface-variant font-medium">UX/UI Engineer</p>
+</div>
+<div class="space-y-3 mb-8">
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">mail</span>
+                            s.kim@techcoe.portal
+                        </div>
+<div class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-lg opacity-60">layers</span>
+                            3 Active Projects
+                        </div>
+</div>
+<a class="block w-full py-3 text-center bg-surface-container-low text-primary text-sm font-bold rounded-lg hover:bg-primary hover:text-white transition-all duration-200" href="#">
+                        View Profile
+                    </a>
+</div>
+</div>
+<!-- Table View (Secondary Option / Alternative Layout Pattern) -->
+<section class="mt-16">
+<div class="mb-6 flex justify-between items-center">
+<h2 class="text-xl font-bold text-on-surface tracking-tight">Recent Allocations</h2>
+<a class="text-primary text-sm font-bold hover:underline" href="#">View All Allocations</a>
+</div>
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_12px_32px_rgba(27,36,127,0.04)]">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Engineer</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Role</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Project Name</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Allocation</th>
+<th class="px-6 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="small thumbnail of Sarah Jenkins" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRcHemwbVxdjXacpSrnb_zasXc2bkM_gPw9OXbLj0EnAaP5ZIhPp0QiGqCxuxMTxBnKP_OId1v6Z73m2muB_I8OBfw5N7KvOJ3cbGlEKqNA2uISjZCwf2EjLnUmkcK2qRWaicCnYbsc8cAHBDx02-gTB3xkXQmzPfsDk9CJGtAtQWpuub_54qNSZp1UtCGy3Jhz68DDkQWRTTKOa4kbg0I20_P18ZkHYaxr7rtL_0a7LffpQb87wRzfL2WnI2DnfgMGDzZ5jJSA3sp"/>
+<span class="text-sm font-bold text-on-surface">Sarah Jenkins</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-on-surface-variant">Senior Full Stack</td>
+<td class="px-6 py-4 text-sm font-medium">Phoenix Infrastructure</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="w-[80%] h-full bg-primary"></div>
+</div>
+<span class="text-xs font-bold text-on-surface-variant">80%</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Confirmed</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="small thumbnail of Marcus Chen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCOTUsLj3OCDCJFf8HtneX-qkYU7JlZKRhQIL3eyCCECaCqMEwa2qAecmiVO2F_IbZyzbgt0fKJ8t0hyj7R5uzMp8IkfOdgCXW9F2ZT3S4BlDN7EIWncv-T8xpjiV1KGFoB_O7qZZwAucP6duIMYyapZG2c3pNwgyhUkP5qqIDHfQVEGJrh8qpnK2k0fI4jbgkypwCWLG9G3t8n5cjEBwxdUXWLHLF41X-gAde2QRRML4_fh-2WidDcoTX41MWer9ESYCevscPQx1x"/>
+<span class="text-sm font-bold text-on-surface">Marcus Chen</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-on-surface-variant">DevOps Architect</td>
+<td class="px-6 py-4 text-sm font-medium">Quantum Migration</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="w-[100%] h-full bg-primary-container"></div>
+</div>
+<span class="text-xs font-bold text-on-surface-variant">100%</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Review</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<!-- Contextual FAB (Hidden as per requirement for non-Home screens) -->
+<!-- Suppressed -->
+</body></html>

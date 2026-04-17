@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tech COE Portal - Email Inbox</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#410002",
+                        "tertiary-container": "#007bb5",
+                        "surface-container-low": "#f4f2ff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "secondary": "#5d5f5f",
+                        "on-tertiary-fixed": "#001e30",
+                        "on-surface": "#000767",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#fbf8ff",
+                        "surface": "#fbf8ff",
+                        "surface-variant": "#e0e0ff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "outline-variant": "#e8bcb7",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#e71421",
+                        "background": "#fbf8ff",
+                        "primary-fixed": "#ffdad6",
+                        "on-surface-variant": "#5e3f3c",
+                        "inverse-on-surface": "#f1efff",
+                        "secondary-fixed": "#e2e2e2",
+                        "inverse-surface": "#1b247f",
+                        "surface-container": "#edecff",
+                        "tertiary-fixed": "#cbe6ff",
+                        "outline": "#936e6a",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-high": "#e6e6ff",
+                        "primary": "#bb0014",
+                        "on-tertiary-container": "#fcfcff",
+                        "secondary-container": "#dcdddd",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#006190",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "surface-tint": "#c00015",
+                        "on-background": "#000767",
+                        "surface-dim": "#d5d7ff",
+                        "on-tertiary-fixed-variant": "#004b71",
+                        "on-secondary-fixed-variant": "#454747",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#8ecdff",
+                        "surface-container-highest": "#e0e0ff",
+                        "on-secondary-container": "#5f6161",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-error": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- SideNavBar (Authority: JSON) -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#1b247f] flex flex-col h-full border-r-0 shadow-[0px_12px_32px_rgba(27,36,127,0.06)] z-50">
+<div class="px-6 py-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center overflow-hidden">
+<img alt="Tech COE Logo" class="w-8 h-8" data-alt="professional geometric tech logo with sharp architectural lines and navy blue tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtCiNzqDwNENH6pntTN-599yrEiOi5zGOoGY8vaXYuguZ8RniOFaexUQEjSGD-EovAP31QS2LVc-lYUROtpFzv7TttjyERsUnw--XmheN1EaJpVEQWOXHVuT1N_Y6eywSnkFnpmTGFHOZC-tepgomBj4I13hIGKHU91DSbLyUf8JF0399AZR68Yw1W_eSSMI-p8BJemy3XVJeXyhTZW8e9TOkarL4gHL4jiRdE0EbwdCaeQq3AiRxF9zrUjLHweeHBZDZUMxt0OjMQ"/>
+</div>
+<div>
+<h1 class="text-xl font-bold text-white tracking-tight">Tech COE Portal</h1>
+<p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Engineering HQ</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-3 space-y-1 overflow-y-auto no-scrollbar">
+<!-- Dashboard -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body text-sm">Dashboard</span>
+</a>
+<!-- Projects -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="folder_managed">folder_managed</span>
+<span class="font-body text-sm">Projects</span>
+</a>
+<!-- Engineers -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="engineering">engineering</span>
+<span class="font-body text-sm">Engineers</span>
+</a>
+<!-- Daily Updates -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="update">update</span>
+<span class="font-body text-sm">Daily Updates</span>
+</a>
+<!-- Compliance -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span class="font-body text-sm">Compliance</span>
+</a>
+<!-- Knowledge Base -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-body text-sm">Knowledge Base</span>
+</a>
+<!-- Emails (ACTIVE - Mapping Intent) -->
+<a class="relative text-white font-semibold before:absolute before:left-0 before:w-1 before:h-8 before:bg-[#bb0014] before:rounded-r-full flex items-center gap-3 px-6 py-4 bg-white/5" href="#">
+<span class="material-symbols-outlined" data-icon="mail" style="font-variation-settings: 'FILL' 1;">mail</span>
+<span class="font-body text-sm">Emails</span>
+</a>
+<!-- AI Assistant -->
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+<span class="font-body text-sm">AI Assistant</span>
+</a>
+</nav>
+<div class="p-4 border-t border-white/10 space-y-1">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body text-sm">Settings</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-body text-sm">Logout</span>
+</a>
+</div>
+</aside>
+<!-- TopNavBar (Authority: JSON) -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-[#fbf8ff]/80 backdrop-blur-md flex justify-between items-center px-8 h-16 w-full">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Search archive..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-500 hover:text-primary cursor-pointer transition-colors" data-icon="notifications">notifications</span>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-sm font-bold text-on-surface leading-none">Timothy Nyottah</p>
+<p class="text-[10px] font-medium text-slate-500 uppercase mt-1">Jan 24, 2024</p>
+</div>
+<img alt="Timothy Nyottah" class="w-10 h-10 rounded-full border-2 border-white shadow-sm" data-alt="professional headshot of a middle-aged tech executive with a kind expression and sharp business attire" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM9vCy_l0pOVHLobespOoAVTXrE9_MJ_T5Tei9QMsMzEycXdYVEs2i-ZoSk7C1ch5oFONcBbZfMFF3ZF6LMtDh-ggO8lXXUFPN2HPgLQYmUDlfcjDNCjAs_hmBgaCSgpVbXrwC4CEMzfUdtKOS-OKS-bmw0gTi-prrOez8Kbca1q8T4bw2AzDzOc2KA7bW-AAEZO6nQrTI6i2ZiNHL0vy5uM0zhMOhJNgTAq2YtCwPXr2i0ounXciHnHMESVgk28r-wSfVU_refrSB"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-24 pb-12 px-8 min-h-screen">
+<div class="max-w-6xl mx-auto space-y-8">
+<!-- Page Title Section -->
+<div class="flex justify-between items-end">
+<div>
+<h2 class="text-3xl font-extrabold tracking-tight text-on-surface">Email Manual Entry</h2>
+<p class="text-on-surface-variant font-medium mt-1">Archive communication logs into the Tech COE database.</p>
+</div>
+<div class="flex gap-3">
+<button class="bg-surface-container-highest text-on-surface-variant px-4 py-2 rounded-lg font-semibold text-sm hover:bg-surface-container-high transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">upload_file</span>
+                        Bulk Import
+                    </button>
+</div>
+</div>
+<!-- Bento Layout: Manual Entry Form -->
+<section class="grid grid-cols-12 gap-6">
+<!-- Entry Form Card -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-[0px_12px_32px_rgba(27,36,127,0.06)] p-8">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-primary">add_circle</span>
+<h3 class="text-lg font-bold text-on-surface">New Entry</h3>
+</div>
+<form class="space-y-6">
+<div class="grid grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant ml-1">Sender Address</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-sm focus:ring-0 focus:border-b-2 focus:border-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. lead.engineer@techcoe.com" type="email"/>
+</div>
+<div class="space-y-2">
+<label class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant ml-1">Received Date</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-sm focus:ring-0 focus:border-b-2 focus:border-primary focus:bg-surface-container-lowest transition-all" type="date"/>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant ml-1">Subject Line</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-sm focus:ring-0 focus:border-b-2 focus:border-primary focus:bg-surface-container-lowest transition-all" placeholder="Subject of the communication" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant ml-1">Message Body</label>
+<textarea class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-sm focus:ring-0 focus:border-b-2 focus:border-primary focus:bg-surface-container-lowest transition-all resize-none" placeholder="Paste the content of the email here..." rows="6"></textarea>
+</div>
+<div class="flex justify-end pt-4">
+<button class="bg-gradient-to-br from-primary to-primary-container text-white px-8 py-3 rounded-lg font-bold text-sm shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-2" type="submit">
+<span class="material-symbols-outlined text-lg">save</span>
+                                Archive Email Entry
+                            </button>
+</div>
+</form>
+</div>
+<!-- Side Helper/Stats Card -->
+<div class="col-span-12 lg:col-span-4 space-y-6">
+<div class="bg-inverse-surface rounded-xl p-6 text-white overflow-hidden relative">
+<div class="relative z-10">
+<h4 class="text-sm font-bold opacity-80 uppercase tracking-widest mb-4">Database Health</h4>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-extrabold tracking-tight">14.2k</span>
+<span class="text-xs font-semibold text-primary-fixed opacity-90">+12% this month</span>
+</div>
+<p class="text-sm text-slate-300 mt-4 leading-relaxed">Archived emails are processed by AI Assistant to generate weekly summaries and compliance reports.</p>
+</div>
+<div class="absolute -right-12 -bottom-12 w-48 h-48 bg-primary/20 rounded-full blur-3xl"></div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant/10">
+<h4 class="text-sm font-bold text-on-surface uppercase tracking-widest mb-4">Quick Guidelines</h4>
+<ul class="space-y-4">
+<li class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-tertiary text-lg">check_circle</span>
+<p class="text-xs text-on-surface-variant font-medium leading-tight">Remove personal signatures before pasting message body.</p>
+</li>
+<li class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-tertiary text-lg">check_circle</span>
+<p class="text-xs text-on-surface-variant font-medium leading-tight">Ensure date matches the original timestamp in GMT.</p>
+</li>
+<li class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-tertiary text-lg">check_circle</span>
+<p class="text-xs text-on-surface-variant font-medium leading-tight">Classify sensitive project info with [INTERNAL] tag.</p>
+</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- Bottom Section: Searchable List -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<h3 class="text-xl font-bold text-on-surface tracking-tight">Recent Archives</h3>
+<span class="bg-surface-container-highest text-on-surface px-2 py-0.5 rounded text-[10px] font-bold">1,204 TOTAL</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 hover:bg-surface-container-high rounded-lg transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-lg transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">sort</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_24px_rgba(27,36,127,0.04)] overflow-hidden">
+<!-- Table Header -->
+<div class="grid grid-cols-12 px-6 py-4 bg-surface-container-low border-b border-outline-variant/5">
+<div class="col-span-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Sender</div>
+<div class="col-span-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Subject &amp; Preview</div>
+<div class="col-span-2 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest text-center">Status</div>
+<div class="col-span-2 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest text-right">Date</div>
+</div>
+<!-- List Items -->
+<div class="divide-y divide-outline-variant/10">
+<!-- Item 1 -->
+<div class="grid grid-cols-12 px-6 py-5 hover:bg-surface-container-low/50 transition-colors cursor-pointer group items-center">
+<div class="col-span-3 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-container flex items-center justify-center text-white text-xs font-bold">SR</div>
+<div class="truncate">
+<p class="text-sm font-semibold text-on-surface truncate">Sarah Richards</p>
+<p class="text-[10px] text-on-surface-variant truncate">s.richards@techcoe.com</p>
+</div>
+</div>
+<div class="col-span-5 pr-8">
+<p class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">Project Nexus Launch Schedule</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Following our discussion on Tuesday, I've outlined the critical path for the phase 2 rollout...</p>
+</div>
+<div class="col-span-2 flex justify-center">
+<span class="px-2 py-1 rounded bg-tertiary-container/10 text-tertiary text-[10px] font-bold uppercase tracking-tight">Processed</span>
+</div>
+<div class="col-span-2 text-right">
+<p class="text-sm font-medium text-on-surface">Jan 22, 2024</p>
+<p class="text-[10px] text-on-surface-variant uppercase mt-1">10:45 AM</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="grid grid-cols-12 px-6 py-5 hover:bg-surface-container-low/50 transition-colors cursor-pointer group items-center">
+<div class="col-span-3 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white text-xs font-bold">MK</div>
+<div class="truncate">
+<p class="text-sm font-semibold text-on-surface truncate">Marcus Kaine</p>
+<p class="text-[10px] text-on-surface-variant truncate">m.kaine@infrastructure.net</p>
+</div>
+</div>
+<div class="col-span-5 pr-8">
+<p class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">URGENT: Server Maintenance Downtime</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Please be advised that the Singapore node will undergo scheduled maintenance this Friday...</p>
+</div>
+<div class="col-span-2 flex justify-center">
+<span class="px-2 py-1 rounded bg-primary-container/10 text-primary text-[10px] font-bold uppercase tracking-tight">At Risk</span>
+</div>
+<div class="col-span-2 text-right">
+<p class="text-sm font-medium text-on-surface">Jan 21, 2024</p>
+<p class="text-[10px] text-on-surface-variant uppercase mt-1">04:12 PM</p>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="grid grid-cols-12 px-6 py-5 hover:bg-surface-container-low/50 transition-colors cursor-pointer group items-center">
+<div class="col-span-3 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 text-xs font-bold">AL</div>
+<div class="truncate">
+<p class="text-sm font-semibold text-on-surface truncate">Alex Leong</p>
+<p class="text-[10px] text-on-surface-variant truncate">alex.leong@hq.com</p>
+</div>
+</div>
+<div class="col-span-5 pr-8">
+<p class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">Quarterly Compliance Review</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Attaching the finalized report for the Q4 engineering audit. Most metrics are green...</p>
+</div>
+<div class="col-span-2 flex justify-center">
+<span class="px-2 py-1 rounded bg-surface-container-highest text-on-surface-variant text-[10px] font-bold uppercase tracking-tight">Pending</span>
+</div>
+<div class="col-span-2 text-right">
+<p class="text-sm font-medium text-on-surface">Jan 19, 2024</p>
+<p class="text-[10px] text-on-surface-variant uppercase mt-1">09:30 AM</p>
+</div>
+</div>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="bg-surface-container-lowest px-6 py-4 flex items-center justify-between border-t border-outline-variant/10">
+<p class="text-[11px] font-bold text-on-surface-variant uppercase">Showing 1-10 of 1,204 entries</p>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-high transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white text-[11px] font-bold">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-high transition-colors text-on-surface-variant text-[11px] font-bold">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-high transition-colors text-on-surface-variant text-[11px] font-bold">3</button>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-high transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>
+
+<!-- Email Tracker -->

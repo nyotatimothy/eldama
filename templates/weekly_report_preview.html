@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weekly Report — {{ report.stakeholder.name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-body: {{ theme_tokens.font_body }};
+      --font-heading: {{ theme_tokens.font_heading }};
+      --color-primary: {{ theme_tokens.colors.primary }};
+      --color-primary-strong: {{ theme_tokens.colors.primary_strong }};
+      --color-bg: {{ theme_tokens.colors.background }};
+      --color-text: {{ theme_tokens.colors.text }};
+      --color-muted: {{ theme_tokens.colors.text_muted }};
+      --color-border: {{ theme_tokens.colors.border }};
+      --color-danger: {{ theme_tokens.colors.danger }};
+    }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-text); }
+    h1, h2, h3 { font-family: var(--font-heading); }
+    .card { background: white; border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent); }
+    .primary-bg { background: var(--color-primary); }
+    .primary-text { color: var(--color-text); }
+    .muted-text { color: var(--color-muted); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body class="max-w-3xl mx-auto py-8 px-6">
+
+  <!-- Toolbar (hidden when printing) -->
+  <div class="no-print mb-6 flex gap-2">
+    <button onclick="window.print()" class="primary-bg text-white rounded-full px-4 py-2 text-sm font-semibold">🖨 Print / Save as PDF</button>
+    <a href="/stakeholders-page/{{ stakeholder_id }}" class="rounded-full px-4 py-2 text-sm font-semibold border border-gray-300 primary-text">← Back to Stakeholder</a>
+  </div>
+
+  <!-- Report header -->
+  <div class="primary-bg text-white rounded-xl p-6 mb-6">
+    <p class="text-xs uppercase tracking-widest text-blue-300 mb-1">Tech COE Portfolio Console</p>
+    <h1 class="text-2xl font-extrabold">📊 Weekly Report</h1>
+    <p class="text-lg font-semibold mt-1">{{ report.stakeholder.name }}</p>
+    <p class="text-sm text-blue-200 mt-0.5">
+      {{ report.stakeholder.organisation or '' }}{% if report.stakeholder.role %} · {{ report.stakeholder.role }}{% endif %}
+    </p>
+    {% if report.stakeholder.email %}
+    <p class="text-xs text-blue-300 mt-0.5">{{ report.stakeholder.email }}</p>
+    {% endif %}
+    <p class="text-xs text-blue-300 mt-1">Generated: {{ report.generated_at }}</p>
+  </div>
+
+  <!-- Summary strip -->
+  {% set s = report.summary %}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    <div class="rounded-xl card p-4 text-center shadow-sm">
+      <div class="text-2xl font-extrabold primary-text">{{ s.total_projects }}</div>
+      <div class="text-[10px] uppercase tracking-wider muted-text mt-0.5">Total Projects</div>
+    </div>
+    <div class="rounded-xl card p-4 text-center shadow-sm">
+      <div class="text-2xl font-extrabold text-green-700">{{ s.projects_with_updates_this_week }}</div>
+      <div class="text-[10px] uppercase tracking-wider muted-text mt-0.5">Updated This Week</div>
+    </div>
+    <div class="rounded-xl card p-4 text-center shadow-sm">
+      <div class="text-2xl font-extrabold muted-text">{{ s.projects_with_no_updates }}</div>
+      <div class="text-[10px] uppercase tracking-wider muted-text mt-0.5">No Updates</div>
+    </div>
+    <div class="rounded-xl card p-4 text-center shadow-sm">
+      <div class="text-2xl font-extrabold" style="color: var(--color-danger)">{{ s.overdue_forms }}</div>
+      <div class="text-[10px] uppercase tracking-wider muted-text mt-0.5">Overdue Forms</div>
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <h2 class="text-xl font-extrabold mb-4">Projects</h2>
+
+  {% if report.projects %}
+  <div class="space-y-4">
+    {% for proj in report.projects %}
+    <div class="card rounded-xl p-5 shadow-sm">
+
+      <!-- Project name + stage + client -->
+      <div class="flex flex-wrap items-center gap-2 mb-1">
+        <span class="font-bold primary-text">{{ proj.project_name }}</span>
+        {% if proj.stage %}
+        <span class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800">{{ proj.stage }}</span>
+        {% endif %}
+        <span class="text-sm muted-text">· {{ proj.client or '-' }}</span>
+      </div>
+
+      <!-- Engineering lead -->
+      <p class="text-xs muted-text mb-3">Engineering Lead: {{ proj.engineering_lead or 'Not assigned' }}</p>
+
+      <!-- Recent updates -->
+      {% if proj.recent_updates %}
+      <ul class="space-y-1 mb-3 pl-2">
+        {% for u in proj.recent_updates %}
+        <li class="text-xs primary-text leading-snug list-disc list-inside">
+          <span class="font-semibold">{{ u.engineer_name }}</span>
+          <span class="muted-text"> · {{ u.update_date }}:</span>
+          {{ u.update_text }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-xs muted-text italic mb-3">No updates this week.</p>
+      {% endif %}
+
+      <!-- Compliance -->
+      <div class="flex flex-wrap gap-4 text-xs border-t border-gray-100 pt-3">
+        <span>✅ Submitted ({{ proj.compliance_status.submitted }})</span>
+        <span>🟡 Pending ({{ proj.compliance_status.pending }})</span>
+        <span>🔴 Overdue ({{ proj.compliance_status.overdue }})</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-sm muted-text">No linked projects found for this stakeholder.</p>
+  {% endif %}
+
+</body>
+</html>

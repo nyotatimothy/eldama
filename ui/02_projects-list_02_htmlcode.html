@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#410002",
+                        "tertiary-container": "#007bb5",
+                        "surface-container-low": "#f4f2ff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "secondary": "#5d5f5f",
+                        "on-tertiary-fixed": "#001e30",
+                        "on-surface": "#000767",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#fbf8ff",
+                        "surface": "#fbf8ff",
+                        "surface-variant": "#e0e0ff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "outline-variant": "#e8bcb7",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#e71421",
+                        "background": "#fbf8ff",
+                        "primary-fixed": "#ffdad6",
+                        "on-surface-variant": "#5e3f3c",
+                        "inverse-on-surface": "#f1efff",
+                        "secondary-fixed": "#e2e2e2",
+                        "inverse-surface": "#1b247f",
+                        "surface-container": "#edecff",
+                        "tertiary-fixed": "#cbe6ff",
+                        "outline": "#936e6a",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-high": "#e6e6ff",
+                        "primary": "#bb0014",
+                        "on-tertiary-container": "#fcfcff",
+                        "secondary-container": "#dcdddd",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#006190",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "surface-tint": "#c00015",
+                        "on-background": "#000767",
+                        "surface-dim": "#d5d7ff",
+                        "on-tertiary-fixed-variant": "#004b71",
+                        "on-secondary-fixed-variant": "#454747",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#8ecdff",
+                        "surface-container-highest": "#e0e0ff",
+                        "on-secondary-container": "#5f6161",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-error": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .brand-font { font-family: 'Manrope', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#1b247f] flex flex-col z-50">
+<div class="px-6 py-8">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[#1b247f]" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<div>
+<div class="text-xl font-bold text-white tracking-tight">Tech COE Portal</div>
+<div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Engineering HQ</div>
+</div>
+</div>
+<nav class="space-y-1">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<!-- Active Item: Projects -->
+<a class="relative text-white font-semibold before:absolute before:left-0 before:w-1 before:h-8 before:bg-[#bb0014] before:rounded-r-full flex items-center gap-3 px-6 py-4 hover:bg-white/10 transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="folder_managed">folder_managed</span>
+<span class="font-medium">Projects</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="engineering">engineering</span>
+<span class="font-medium">Engineers</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="update">update</span>
+<span class="font-medium">Daily Updates</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span class="font-medium">Compliance</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-medium">Knowledge Base</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="mail">mail</span>
+<span class="font-medium">Emails</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+<span class="font-medium">AI Assistant</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto px-6 py-8 space-y-1">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-medium">Settings</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-medium">Logout</span>
+</a>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-[#fbf8ff]/80 backdrop-blur-md z-40 flex justify-between items-center px-8">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-0 focus:bg-surface-container-lowest focus:border-b-2 focus:border-primary transition-all" placeholder="Search projects, engineers, or documentation..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-on-surface-variant font-medium text-sm">
+<span class="material-symbols-outlined text-lg">calendar_today</span>
+                Jan 24, 2024
+            </div>
+<button class="relative p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full border-2 border-surface"></span>
+</button>
+<div class="flex items-center gap-3 pl-6 border-l border-outline-variant/20">
+<div class="text-right">
+<div class="text-sm font-bold text-on-surface leading-tight">Timothy Nyottah</div>
+<div class="text-[10px] text-on-surface-variant font-medium">Head of Engineering</div>
+</div>
+<img alt="Timothy Nyottah" class="w-10 h-10 rounded-full border-2 border-surface-container-high object-cover" data-alt="professional headshot of a smiling male engineering executive in a modern workspace with natural light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9aOnzbQnOrBIZZ8AHt0NPlrDROEWmU4SJ322YyZup_GLaYqQwzENXMIRx7RwjlRtOLNkbBhrwUUG87Mm_o-J1iqxM-VMqs0F17IhUdynhHpJkqRoSEmkKFfUhWf0Nu20Osmm7uO13ygINYobSzxcMhjfF9ev-3gU2KJNDw8_VeLXpnsS83DcBWB9De8Uf-aQwj6B1aORgTs3mlQhd-zE4uw1JSdjWTX8wtwEqgJw55at1TLP229Mnp8eCa_ZfXg_JeU66cFd2ieoh"/>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-64 pt-16 min-h-screen">
+<div class="p-8 max-w-[1600px] mx-auto">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="text-3xl font-extrabold text-on-surface tracking-tight mb-2">Projects</h1>
+<p class="text-on-surface-variant font-medium">Manage and monitor technical execution across all center of excellence initiatives.</p>
+</div>
+<button class="bg-gradient-to-br from-primary to-primary-container text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined">add</span>
+                    Create New Project
+                </button>
+</div>
+<!-- Filter Section -->
+<div class="bg-surface-container-low rounded-xl p-6 mb-8 flex flex-wrap items-center gap-4">
+<div class="flex-1 min-w-[200px]">
+<label class="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Client Portfolio</label>
+<select class="w-full bg-surface-container-lowest border-none rounded-lg py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-primary/20">
+<option>All Clients</option>
+<option>Fintech Solutions Inc.</option>
+<option>Global Health Network</option>
+<option>AeroSpace Systems</option>
+<option>RetailEdge</option>
+</select>
+</div>
+<div class="flex-1 min-w-[200px]">
+<label class="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Project Type</label>
+<select class="w-full bg-surface-container-lowest border-none rounded-lg py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-primary/20">
+<option>All Types</option>
+<option>Cloud Migration</option>
+<option>App Development</option>
+<option>AI/ML Integration</option>
+<option>Cybersecurity Audit</option>
+</select>
+</div>
+<div class="flex-1 min-w-[200px]">
+<label class="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Current Stage</label>
+<select class="w-full bg-surface-container-lowest border-none rounded-lg py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-primary/20">
+<option>All Stages</option>
+<option>Roadmap</option>
+<option>In Development</option>
+<option>Staging</option>
+<option>Live</option>
+</select>
+</div>
+<div class="flex items-end gap-2 h-full self-end pt-6">
+<button class="bg-surface-container-highest text-on-surface font-semibold px-4 py-2.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors">
+                        Reset
+                    </button>
+<button class="bg-inverse-surface text-white font-semibold px-4 py-2.5 rounded-lg text-sm hover:opacity-90 transition-opacity">
+                        Apply Filters
+                    </button>
+</div>
+</div>
+<!-- Projects Table -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_12px_32px_rgba(27,36,127,0.06)]">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-high border-b border-outline-variant/10">
+<tr>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em]">Project Name</th>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em]">Client</th>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em]">Type</th>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em]">Stage</th>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em]">Engineering Lead</th>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em]">Status</th>
+<th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.05em] text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/5">
+<!-- Project 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-tertiary/10 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined">cloud_sync</span>
+</div>
+<div>
+<div class="text-sm font-bold text-on-surface">CloudCore migration v2</div>
+<div class="text-[11px] text-on-surface-variant font-medium">ID: PRJ-99021</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-medium text-on-surface">Fintech Solutions Inc.</td>
+<td class="px-6 py-5">
+<span class="bg-surface-container-highest text-on-surface-variant text-[11px] font-bold px-2 py-1 rounded">INFRASTRUCTURE</span>
+</td>
+<td class="px-6 py-5">
+<span class="bg-green-100 text-green-700 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center w-fit gap-1">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                                    Live
+                                </span>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img class="w-7 h-7 rounded-full object-cover" data-alt="professional male engineer with glasses in a studio setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuAdWbA8yAiBIKJhEakzOdXE4Lusew92afZw640EQfLRu6a9EtsK3Monnk9Na8lGf6QGg8Ng6YXQEEGB6Ejs27d0FLSwBOzT49L0p-FJFZy_mdVE2F1hAZQrnGmHgKlpH4O9ZEPhE8kRN--IOI4q1MqWt9rEeg9numbBaP8urHpeChljQmyDRaZ9aEem2mJoTEm-uEJqWPIwIBHg1m21yh-07bWHGW8MZlkE2AdCEEMm5N7_Caf0991CQwJrXTPZySHYQaGu7ghouF"/>
+<span class="text-sm font-medium text-on-surface">Marcus Thorne</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="text-tertiary text-[11px] font-bold bg-tertiary-fixed/20 px-2.5 py-1 rounded-full">On Track</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">arrow_forward_ios</span>
+</button>
+</td>
+</tr>
+<!-- Project 2 -->
+<tr class="bg-surface-container-low/30 hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">smart_toy</span>
+</div>
+<div>
+<div class="text-sm font-bold text-on-surface">Predictive Analytics Engine</div>
+<div class="text-[11px] text-on-surface-variant font-medium">ID: PRJ-99045</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-medium text-on-surface">Global Health Network</td>
+<td class="px-6 py-5">
+<span class="bg-surface-container-highest text-on-surface-variant text-[11px] font-bold px-2 py-1 rounded">AI/ML</span>
+</td>
+<td class="px-6 py-5">
+<span class="bg-blue-100 text-blue-700 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center w-fit gap-1">
+<span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                                    In Development
+                                </span>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img class="w-7 h-7 rounded-full object-cover" data-alt="professional female engineer smiling in a brightly lit office space" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_3lsM3JZnQpsIUs4-jGjDVVWEtm7fyJhCSbyrhktVB4KGWzwOAXjJbysaVUGaM6gm1dJeVsjy-EAWa4RM5ymRqfUbbYZNcX_3yeeVbySG3s19qYi6GRrzgR2MpkoFSLKxf4Up3WP4WQr-eJO1GCta6-ZXW_QI-RcaoIjt878Jf5nDyWeJbMc7EDKxAv4KaPNEzfJecLj6fJPi-4uK1ZPlHoqV9OOuDW9gHBAnk-8n1lLlxe3AUhV3oDCWAdGZRAVyT3gVORb6F7Zc"/>
+<span class="text-sm font-medium text-on-surface">Sarah Jenkins</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="text-primary text-[11px] font-bold bg-primary-container/10 px-2.5 py-1 rounded-full">At Risk</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">arrow_forward_ios</span>
+</button>
+</td>
+</tr>
+<!-- Project 3 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-yellow-500/10 flex items-center justify-center text-yellow-600">
+<span class="material-symbols-outlined">security</span>
+</div>
+<div>
+<div class="text-sm font-bold text-on-surface">ZeroTrust Auth Overhaul</div>
+<div class="text-[11px] text-on-surface-variant font-medium">ID: PRJ-98722</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-medium text-on-surface">AeroSpace Systems</td>
+<td class="px-6 py-5">
+<span class="bg-surface-container-highest text-on-surface-variant text-[11px] font-bold px-2 py-1 rounded">SECURITY</span>
+</td>
+<td class="px-6 py-5">
+<span class="bg-orange-100 text-orange-700 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center w-fit gap-1">
+<span class="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                                    Staging
+                                </span>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img class="w-7 h-7 rounded-full object-cover" data-alt="male software lead looking thoughtfully away in a tech conference room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo14JWFRbD4NjYP5ppZHTXWE81-RZYJDkPXRVYyGMaRFX96BVm63SH2OuO4mUvSvLrkrZea3Dbmp3gQG7pF-fCzhazdAaTnLjXtovKXKntxjh09L58DXlSJcR8DBByUA8E8AecirSsoKlEroNGXtSwGXhOvbRS6UoIx-kKfF2qdMoefBkRdOQhgqcTf4tEtej7-GsgFFNTK5Rd0O9PAm7d9NnR0T1qPO1LmncJcR61FHaeolQ0_wjcVKiWuHbaGepuhXhWpdYdD98V"/>
+<span class="text-sm font-medium text-on-surface">David Chen</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="text-tertiary text-[11px] font-bold bg-tertiary-fixed/20 px-2.5 py-1 rounded-full">On Track</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">arrow_forward_ios</span>
+</button>
+</td>
+</tr>
+<!-- Project 4 -->
+<tr class="bg-surface-container-low/30 hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-purple-500/10 flex items-center justify-center text-purple-600">
+<span class="material-symbols-outlined">rocket_launch</span>
+</div>
+<div>
+<div class="text-sm font-bold text-on-surface">NextGen Mobile Omni-App</div>
+<div class="text-[11px] text-on-surface-variant font-medium">ID: PRJ-99102</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-medium text-on-surface">RetailEdge</td>
+<td class="px-6 py-5">
+<span class="bg-surface-container-highest text-on-surface-variant text-[11px] font-bold px-2 py-1 rounded">MOBILE</span>
+</td>
+<td class="px-6 py-5">
+<span class="bg-purple-100 text-purple-700 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center w-fit gap-1">
+<span class="w-1.5 h-1.5 bg-purple-500 rounded-full"></span>
+                                    Roadmap
+                                </span>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img class="w-7 h-7 rounded-full object-cover" data-alt="professional woman in tech industry wearing business casual attire in a clean office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3OgULIwB-SQ_kdYIc46MLjxjFEYUXocaM2aJdHJ2ilL3Wr_f41jNXO1gnhm-fANjUFQ3sZ9yH7Df1sR165BNbehoBJyck_Y6C1AAo1od9bPNHlv5Xu2eMg7Y70n5x3nVkSnXMWGXYALljlzWZWxhuFKm20YyMeBNKptMIkr0M1Ft-EAWgTX4mxe4tRGmWaPtp_fK8CjidHriesZTA27HVBYzh65CvNQKD10pNysVe-clfbi6iYMbHLj-r-nX-s0dqyrsYGMKh5PWW"/>
+<span class="text-sm font-medium text-on-surface">Elena Rodriguez</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="text-on-surface-variant text-[11px] font-bold bg-surface-container-highest px-2.5 py-1 rounded-full">Proposed</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">arrow_forward_ios</span>
+</button>
+</td>
+</tr>
+<!-- Project 5 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-cyan-500/10 flex items-center justify-center text-cyan-600">
+<span class="material-symbols-outlined">database</span>
+</div>
+<div>
+<div class="text-sm font-bold text-on-surface">BigData Lakehouse Setup</div>
+<div class="text-[11px] text-on-surface-variant font-medium">ID: PRJ-98234</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-medium text-on-surface">Logistics Hub</td>
+<td class="px-6 py-5">
+<span class="bg-surface-container-highest text-on-surface-variant text-[11px] font-bold px-2 py-1 rounded">DATA ENG</span>
+</td>
+<td class="px-6 py-5">
+<span class="bg-blue-100 text-blue-700 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center w-fit gap-1">
+<span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                                    In Development
+                                </span>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img class="w-7 h-7 rounded-full object-cover" data-alt="professional male engineer standing in front of a glass wall with architectural sketches" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6X5esPlbO-fJwkMTlx_KBz-ESy1Ail8sJXSrJAfo_bsxYZacaTzE-WHM9W40MkYIkW5G8Dq8RtdEo4NQn-5Yuh2zGVNKHt5ZY5pux-9KaZsFFALsDxgEf0HdQXmniQVGYj2uB6-bmJ3nIkMP2g8K1x4_Y11QcVTzYix-y2JWVQm8ixy-BkevOeQtUx2IVle8xpwC6JzJR8a-eOKA_0AWUzYFRkwCtdugZDTSz_0Rj9z3s1PDYp8dRnt1YFAvf6FwGI5P8ugDuH8oN"/>
+<span class="text-sm font-medium text-on-surface">Kevin O'Neil</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="text-tertiary text-[11px] font-bold bg-tertiary-fixed/20 px-2.5 py-1 rounded-full">On Track</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">arrow_forward_ios</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="mt-8 flex items-center justify-between">
+<div class="text-sm font-medium text-on-surface-variant">
+                    Showing <span class="text-on-surface font-bold">1-10</span> of <span class="text-on-surface font-bold">48</span> projects
+                </div>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant bg-surface-container-low opacity-50 cursor-not-allowed">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-white bg-primary font-bold shadow-md shadow-primary/10">1</button>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface font-semibold bg-surface-container-low hover:bg-surface-container-high transition-colors">2</button>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface font-semibold bg-surface-container-low hover:bg-surface-container-high transition-colors">3</button>
+<div class="px-2 text-on-surface-variant">...</div>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface font-semibold bg-surface-container-low hover:bg-surface-container-high transition-colors">5</button>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface font-semibold bg-surface-container-low hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Contextual FAB (Hidden on project details, shown here for quick add) -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-inverse-surface text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all z-50">
+<span class="material-symbols-outlined text-2xl">post_add</span>
+</button>
+</body></html>

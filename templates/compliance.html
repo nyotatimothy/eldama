@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block page_title %}Compliance Tracker{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-1 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] h-fit">
+      <h1 class="text-2xl font-extrabold mb-4">Compliance Form</h1>
+      <form id="complianceForm" class="space-y-3">
+        <input type="hidden" id="formId" />
+        <input id="formName" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Form name" required />
+        <select id="assignedEngineer" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required>
+          <option value="">Assigned engineer</option>
+        </select>
+        <select id="projectId" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]">
+          <option value="">Project (optional)</option>
+        </select>
+        <input id="dueDate" type="date" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required />
+        <select id="status" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required>
+          <option>Pending</option>
+          <option>Submitted</option>
+          <option>Overdue</option>
+        </select>
+        <div class="flex gap-2">
+          <button type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold" id="saveComplianceBtn">Save Form</button>
+          <button type="button" id="resetCompliance" class="rounded-lg px-4 py-2 font-semibold border border-[#e8bcb7]/50">Reset</button>
+        </div>
+      </form>
+      <div id="complianceMessage" class="mt-3 text-sm"></div>
+    </section>
+
+    <section class="lg:col-span-2">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-3xl font-extrabold">Compliance Tracker</h2>
+          <p class="text-sm text-[#5e3f3c] mt-1">Track, edit, and remove compliance forms.</p>
+        </div>
+        <button id="refreshCompliance" class="text-sm font-semibold text-[#bb0014]">Refresh</button>
+      </div>
+
+      <div class="bg-white rounded-xl overflow-hidden shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-[#f4f2ff]">
+            <tr>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Form</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Engineer</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Project</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Due Date</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Status</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="complianceBody" class="divide-y divide-[#e8bcb7]/40"><tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="6">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const bodyEl = document.getElementById('complianceBody');
+const msgEl = document.getElementById('complianceMessage');
+const formEl = document.getElementById('complianceForm');
+const engineerSelect = document.getElementById('assignedEngineer');
+const projectSelect = document.getElementById('projectId');
+let allForms = [];
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function setMsg(text, ok=false){
+  msgEl.textContent = text || '';
+  msgEl.className = ok ? 'mt-3 text-sm text-green-700' : 'mt-3 text-sm text-red-700';
+}
+
+function resetForm(){
+  formEl.reset();
+  document.getElementById('formId').value = '';
+  document.getElementById('saveComplianceBtn').textContent = 'Save Form';
+}
+
+function fillSelect(el, items, valueKey, labelKey, placeholder){
+  el.innerHTML = [`<option value="">${placeholder}</option>`].concat(items.map(i=>`<option value="${i[valueKey]}">${esc(i[labelKey])}</option>`)).join('');
+}
+
+async function loadLookups(){
+  const [engRes, projRes] = await Promise.all([fetch('/engineers'), fetch('/projects')]);
+  const engPayload = engRes.ok ? await engRes.json() : {items: []};
+  const projPayload = projRes.ok ? await projRes.json() : {items: []};
+  fillSelect(engineerSelect, Array.isArray(engPayload.items)?engPayload.items:[], 'id', 'name', 'Assigned engineer');
+  fillSelect(projectSelect, Array.isArray(projPayload.items)?projPayload.items:[], 'id', 'name', 'Project (optional)');
+}
+
+async function loadCompliance(){
+  bodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="6">Loading...</td></tr>';
+  try {
+    const res = await fetch('/compliance-forms');
+    if(!res.ok) throw new Error(`Failed to load compliance forms (${res.status})`);
+    const payload = await res.json();
+    allForms = Array.isArray(payload.items)?payload.items:[];
+    if(!allForms.length){ bodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="6">No compliance forms found.</td></tr>'; return; }
+    bodyEl.innerHTML = allForms.map(f=>`<tr><td class="px-4 py-3 text-sm">${esc(f.form_name||'-')}</td><td class="px-4 py-3 text-sm">${esc(f.assigned_engineer||'-')}</td><td class="px-4 py-3 text-sm">${esc(f.project_name||'-')}</td><td class="px-4 py-3 text-sm">${esc(f.due_date||'-')}</td><td class="px-4 py-3 text-sm">${esc(f.status||'-')}</td><td class="px-4 py-3 text-sm"><button class="text-[#bb0014] mr-2" data-edit="${f.id}">Edit</button><button class="text-red-700" data-delete="${f.id}">Delete</button></td></tr>`).join('');
+
+    bodyEl.querySelectorAll('[data-edit]').forEach((btn)=>btn.addEventListener('click', ()=>{
+      const id = Number(btn.getAttribute('data-edit'));
+      const row = allForms.find((x)=>Number(x.id)===id);
+      if (!row) return;
+      document.getElementById('formId').value = row.id;
+      document.getElementById('formName').value = row.form_name || '';
+      document.getElementById('assignedEngineer').value = row.engineer_id || '';
+      document.getElementById('projectId').value = row.project_id || '';
+      document.getElementById('dueDate').value = (row.due_date || '').slice(0,10);
+      document.getElementById('status').value = row.status || 'Pending';
+      document.getElementById('saveComplianceBtn').textContent = 'Update Form';
+      setMsg('Editing selected form.', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+
+    bodyEl.querySelectorAll('[data-delete]').forEach((btn)=>btn.addEventListener('click', async ()=>{
+      const id = Number(btn.getAttribute('data-delete'));
+      showConfirm('Delete this compliance form?', async ()=>{
+        const res = await fetch(`/compliance-forms/${id}`, { method: 'DELETE' });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to delete form.');
+        setMsg('Form deleted.', true);
+        await loadCompliance();
+      });
+    }));
+  } catch(err) {
+    bodyEl.innerHTML = `<tr><td class="px-4 py-3 text-sm text-red-700" colspan="6">${esc(err.message || 'Unable to load compliance data right now.')}</td></tr>`;
+  }
+}
+
+formEl.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  setMsg('Saving...');
+  const formId = document.getElementById('formId').value;
+  const body = {
+    form_name: document.getElementById('formName').value.trim(),
+    assigned_to_engineer_id: Number(document.getElementById('assignedEngineer').value),
+    due_date: document.getElementById('dueDate').value,
+    status: document.getElementById('status').value,
+  };
+  const pid = document.getElementById('projectId').value;
+  if (pid) body.project_id = Number(pid);
+
+  const url = formId ? `/compliance-forms/${formId}` : '/compliance-forms';
+  const method = formId ? 'PUT' : 'POST';
+
+  try {
+    const res = await fetch(url, { method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Failed to save form.');
+    setMsg(formId ? 'Form updated successfully.' : 'Form created successfully.', true);
+    resetForm();
+    await loadCompliance();
+  } catch (err) {
+    setMsg(err.message || 'Failed to save form.');
+  }
+});
+
+document.getElementById('resetCompliance').addEventListener('click', resetForm);
+document.getElementById('refreshCompliance').addEventListener('click', loadCompliance);
+document.addEventListener('DOMContentLoaded', async ()=>{ await loadLookups(); await loadCompliance(); });
+</script>
+{% endblock %}

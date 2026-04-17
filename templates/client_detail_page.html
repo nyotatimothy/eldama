@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block page_title %}Client Detail{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto py-6" data-client-id="{{ client_id }}" id="clientPage">
+  <a href="/clients-page" class="inline-block text-sm font-semibold text-[#bb0014] hover:underline mb-4">Back to Clients</a>
+
+  <div class="bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] mb-6">
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+      <div>
+        <h1 id="clientHeading" class="text-3xl font-extrabold mb-1">Client Detail</h1>
+        <p class="text-sm text-[#5e3f3c]">Manage client profile and review linked projects.</p>
+      </div>
+      <button id="saveClientInlineBtn" type="button" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 text-sm font-semibold">Save Client Details</button>
+    </div>
+
+    <div class="mt-5 rounded-xl border border-[#e8bcb7]/45 p-4 bg-[#fbf8ff]">
+      <h2 class="text-lg font-bold mb-3">Client Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Industry</label>
+          <input id="clientIndustry" class="w-full rounded-lg border border-[#e8bcb7]/55 px-3 py-2 bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Contact Person</label>
+          <input id="clientContactPerson" class="w-full rounded-lg border border-[#e8bcb7]/55 px-3 py-2 bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Contact Email</label>
+          <input id="clientContactEmail" type="email" class="w-full rounded-lg border border-[#e8bcb7]/55 px-3 py-2 bg-white" />
+        </div>
+      </div>
+      <p id="clientMessage" class="mt-3 text-sm"></p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+    <div class="flex items-end justify-between mb-4">
+      <div>
+        <h2 class="text-xl font-bold">Linked Projects</h2>
+        <p id="projectsMeta" class="text-sm text-[#5e3f3c] mt-1">Loading projects...</p>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-[#e8bcb7]/40 overflow-hidden">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-[#f4f2ff]">
+          <tr>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Project Name</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Type</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Stage</th>
+            <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Engineering Lead</th>
+          </tr>
+        </thead>
+        <tbody id="projectsBody" class="divide-y divide-[#e8bcb7]/40">
+          <tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="4">Loading linked projects...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const clientId = Number(document.getElementById('clientPage').dataset.clientId || 0);
+const headingEl = document.getElementById('clientHeading');
+const messageEl = document.getElementById('clientMessage');
+const projectsMetaEl = document.getElementById('projectsMeta');
+const projectsBodyEl = document.getElementById('projectsBody');
+
+let currentClient = null;
+
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function stageBadge(stage) {
+  const s = String(stage || '').trim().toLowerCase();
+  if (!s) return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-gray-200 text-gray-700">Unspecified</span>';
+  if (s.includes('live')) return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#0f766e] text-white">Live</span>';
+  if (s.includes('development')) return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#1d4ed8] text-white">In Development</span>';
+  if (s.includes('staging')) return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#7c2d12] text-white">Staging</span>';
+  if (s.includes('roadmap')) return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#6d28d9] text-white">Roadmap</span>';
+  return `<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#334155] text-white">${esc(stage)}</span>`;
+}
+
+function setMsg(text, ok=false) {
+  messageEl.textContent = text || '';
+  messageEl.className = ok ? 'mt-3 text-sm text-green-700' : 'mt-3 text-sm text-red-700';
+}
+
+function fillClientForm(client) {
+  document.getElementById('clientIndustry').value = client.industry || '';
+  document.getElementById('clientContactPerson').value = client.contact_person || '';
+  document.getElementById('clientContactEmail').value = client.contact_email || '';
+}
+
+function renderProjects(projects) {
+  const items = Array.isArray(projects) ? projects : [];
+  projectsMetaEl.textContent = `${items.length} linked project(s)`;
+
+  if (!items.length) {
+    projectsBodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="4">No linked projects for this client.</td></tr>';
+    return;
+  }
+
+  projectsBodyEl.innerHTML = items.map((p) => `
+    <tr>
+      <td class="px-4 py-3 text-sm font-medium"><a href="/projects-page/${p.id}" class="text-[#bb0014] hover:underline">${esc(p.project_name || 'Unnamed Project')}</a></td>
+      <td class="px-4 py-3 text-sm">${esc(p.type || '-')}</td>
+      <td class="px-4 py-3 text-sm">${stageBadge(p.stage)}</td>
+      <td class="px-4 py-3 text-sm">${esc(p.engineering_lead || '-')}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadClient() {
+  try {
+    const res = await fetch(`/clients/${clientId}`);
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || `Failed to load client (${res.status})`);
+
+    const client = payload.client || {};
+    currentClient = client;
+    headingEl.textContent = client.name || 'Client Detail';
+    fillClientForm(client);
+    renderProjects(payload.projects || []);
+  } catch (err) {
+    headingEl.textContent = 'Client Detail';
+    projectsMetaEl.textContent = 'Error loading projects';
+    projectsBodyEl.innerHTML = `<tr><td class="px-4 py-3 text-sm text-red-700" colspan="4">${esc(err.message || 'Unable to load client details.')}</td></tr>`;
+    setMsg(err.message || 'Unable to load client details.');
+  }
+}
+
+document.getElementById('saveClientInlineBtn').addEventListener('click', async () => {
+  if (!currentClient) {
+    setMsg('Client data has not loaded yet.');
+    return;
+  }
+
+  const body = {
+    name: currentClient.name || '',
+    industry: document.getElementById('clientIndustry').value.trim(),
+    contact_person: document.getElementById('clientContactPerson').value.trim(),
+    contact_email: document.getElementById('clientContactEmail').value.trim(),
+  };
+
+  try {
+    const res = await fetch(`/clients/${clientId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Failed to update client.');
+    setMsg('Client details updated.', true);
+    await loadClient();
+  } catch (err) {
+    setMsg(err.message || 'Failed to update client.');
+  }
+});
+
+document.addEventListener('DOMContentLoaded', loadClient);
+</script>
+{% endblock %}

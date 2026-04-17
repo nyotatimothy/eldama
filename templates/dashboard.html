@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  {% if active_theme == 'azure' %}
+  <section class="app-azure-hero p-8 mb-6">
+    <div class="relative z-10 flex items-end justify-between gap-4 flex-wrap">
+      <div>
+        <h1 class="text-4xl font-semibold mb-2">Welcome back, Admin</h1>
+        <p class="text-sm text-white/80">Manage your global infrastructure, monitor performance metrics, and deploy new resources in seconds.</p>
+      </div>
+      <button id="refreshDashboardBtn" class="rounded-md px-4 py-2 text-sm font-semibold border border-white/30 text-white hover:bg-white/10">Refresh Data</button>
+    </div>
+  </section>
+  {% else %}
+  <div class="flex items-end justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold">Dashboard</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Live operational view with quick actions.</p>
+    </div>
+    <button id="refreshDashboardBtn" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Refresh</button>
+  </div>
+  {% endif %}
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+    <a href="/projects-page" class="app-kpi-card group block p-5 border border-transparent hover:border-[#1b247f]/25 transition">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold mb-1">Total Projects</p>
+      <p id="projectsCount" class="text-4xl font-extrabold">-</p>
+      <p id="projectsBreakdown" class="text-xs text-[#5e3f3c] mt-2">-</p>
+    </a>
+
+    <a href="/engineers-page" class="app-kpi-card group block p-5 border border-transparent hover:border-[#1b247f]/25 transition">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold mb-1">Engineers</p>
+      <p id="engineersCount" class="text-4xl font-extrabold">-</p>
+      <p id="engineersActiveWeek" class="text-xs text-[#5e3f3c] mt-2">-</p>
+    </a>
+
+    <a href="/compliance-page" class="app-kpi-card group block p-5 border border-transparent hover:border-[#bb0014]/35 transition">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold mb-1">Overdue Items</p>
+      <p id="overdueCount" class="text-4xl font-extrabold">-</p>
+      <p class="text-xs text-[#5e3f3c] mt-2">Open compliance escalations</p>
+    </a>
+
+    <a href="/projects-page" class="app-kpi-card group block p-5 border border-transparent hover:border-[#ea580c]/35 transition">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold mb-1">Stale Projects</p>
+      <p id="staleCount" class="text-4xl font-extrabold">-</p>
+      <p class="text-xs text-[#5e3f3c] mt-2">Active projects with no updates in 7 days</p>
+    </a>
+  </section>
+
+  <section class="app-card mb-6 p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold">Project Health Overview</h2>
+      <span id="healthMeta" class="text-xs text-[#5e3f3c]">Loading</span>
+    </div>
+    <div id="projectHealthPills" class="flex flex-wrap gap-2"></div>
+  </section>
+
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <article class="app-card xl:col-span-2 p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold">Today's Activity</h2>
+        <span id="todayActivityMeta" class="text-xs text-[#5e3f3c]">Loading</span>
+      </div>
+      <div id="todayActivityFeed" class="space-y-3"></div>
+    </article>
+
+    <article class="app-card p-5">
+      <h2 class="text-xl font-bold mb-4">Quick Log Update</h2>
+      <form id="quickLogForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Engineer</label>
+          <select id="quickEngineerId" class="app-input" required>
+            <option value="">Select engineer</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">What did you work on today?</label>
+          <textarea id="quickUpdateText" rows="5" class="app-input" required></textarea>
+        </div>
+        <button id="quickSubmitBtn" type="submit" class="bg-[#000767] text-white rounded-lg px-4 py-2 text-sm font-semibold">Submit</button>
+      </form>
+      <div id="quickLogResult" class="mt-3 text-sm"></div>
+    </article>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const projectsCountEl = document.getElementById("projectsCount");
+const projectsBreakdownEl = document.getElementById("projectsBreakdown");
+const engineersCountEl = document.getElementById("engineersCount");
+const engineersActiveWeekEl = document.getElementById("engineersActiveWeek");
+const overdueCountEl = document.getElementById("overdueCount");
+const staleCountEl = document.getElementById("staleCount");
+const healthMetaEl = document.getElementById("healthMeta");
+const projectHealthPillsEl = document.getElementById("projectHealthPills");
+const todayActivityMetaEl = document.getElementById("todayActivityMeta");
+const todayActivityFeedEl = document.getElementById("todayActivityFeed");
+const quickLogFormEl = document.getElementById("quickLogForm");
+const quickEngineerIdEl = document.getElementById("quickEngineerId");
+const quickUpdateTextEl = document.getElementById("quickUpdateText");
+const quickSubmitBtnEl = document.getElementById("quickSubmitBtn");
+const quickLogResultEl = document.getElementById("quickLogResult");
+
+let _dashboardUpdates = [];
+
+function esc(v){return String(v || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function toDateSafe(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d;
+}
+
+function isSameLocalDate(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function formatTime(value) {
+  const d = toDateSafe(value);
+  if (!d) return "";
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function stageLabel(stage) {
+  const s = String(stage || "").trim();
+  return s ? s : "Unspecified";
+}
+
+function stageBucket(stage) {
+  const s = stageLabel(stage).toLowerCase();
+  if (s.includes("live")) return "Live";
+  if (s.includes("in development")) return "In Development";
+  if (s.includes("staging")) return "Staging";
+  if (s.includes("roadmap")) return "Roadmap";
+  return "Other";
+}
+
+function pillTone(label) {
+  const map = {
+    "Live": "bg-green-100 text-green-800 border-green-200",
+    "In Development": "bg-blue-100 text-blue-800 border-blue-200",
+    "Staging": "bg-orange-100 text-orange-800 border-orange-200",
+    "Roadmap": "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
+    "Other": "bg-slate-100 text-slate-700 border-slate-200",
+  };
+  return map[label] || map.Other;
+}
+
+function updateQuickLogMessage(kind, text) {
+  quickLogResultEl.textContent = text;
+  quickLogResultEl.className = `mt-3 text-sm ${kind === "error" ? "text-red-700" : kind === "success" ? "text-green-700" : "text-[#5e3f3c]"}`;
+}
+
+function renderTodayActivity(items) {
+  const today = new Date();
+  const todaysItems = (items || []).filter((u) => {
+    const when = toDateSafe(u.created_at || u.update_date);
+    return when ? isSameLocalDate(when, today) : false;
+  });
+
+  todayActivityMetaEl.textContent = `${todaysItems.length} logged today`;
+
+  if (!todaysItems.length) {
+    todayActivityFeedEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No updates logged today. Be the first!</p>';
+    return;
+  }
+
+  todayActivityFeedEl.innerHTML = todaysItems
+    .sort((a, b) => {
+      const da = toDateSafe(a.created_at || a.update_date);
+      const db = toDateSafe(b.created_at || b.update_date);
+      return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+    })
+    .map((u) => {
+      const engineerId = u.engineer_id;
+      const projectId = u.project_id;
+      const engineerName = u.engineer_name || "Unknown Engineer";
+      const projectName = u.project_name || "No Project";
+      const loggedTime = formatTime(u.created_at || u.update_date) || "Time unavailable";
+      return `
+        <article class="app-card rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="text-sm font-semibold text-[#000767]">
+              <a href="${engineerId ? `/engineers-page/${engineerId}` : '/engineers-page'}" class="hover:underline">${esc(engineerName)}</a>
+              <span class="text-[#5e3f3c]">on</span>
+              <a href="${projectId ? `/projects-page/${projectId}` : '/projects-page'}" class="hover:underline">${esc(projectName)}</a>
+            </div>
+            <p class="text-xs text-[#5e3f3c]">${esc(loggedTime)}</p>
+          </div>
+          <p class="text-sm">${esc(u.update_text || "")}</p>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderProjectHealth(stageCounts) {
+  const ordered = ["Live", "In Development", "Staging", "Roadmap", "Other"];
+  const total = Object.values(stageCounts || {}).reduce((sum, v) => sum + v, 0);
+  healthMetaEl.textContent = `${total} projects across ${Object.keys(stageCounts || {}).length} categories`;
+
+  if (!total) {
+    projectHealthPillsEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No project stage data available.</p>';
+    return;
+  }
+
+  projectHealthPillsEl.innerHTML = ordered
+    .filter((label) => Number(stageCounts[label] || 0) > 0)
+    .map((label) => {
+      const count = stageCounts[label] || 0;
+      const href = `/projects-page?stage=${encodeURIComponent(label)}`;
+      return `<a href="${href}" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border text-sm font-semibold ${pillTone(label)} hover:opacity-85 transition">${esc(label)} (${count})</a>`;
+    })
+    .join("");
+}
+
+function setSummary(projectItems, engineerItems, reminderItems, updates) {
+  const stageCounts = projectItems.reduce((acc, p) => {
+    const bucket = stageBucket(p.stage);
+    acc[bucket] = (acc[bucket] || 0) + 1;
+    return acc;
+  }, {});
+
+  const liveCount = stageCounts.Live || 0;
+  const devCount = stageCounts["In Development"] || 0;
+  const stagingCount = stageCounts.Staging || 0;
+
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  const activeEngineerIds = new Set(
+    (updates || [])
+      .filter((u) => {
+        const when = toDateSafe(u.update_date || u.created_at);
+        return when ? when >= sevenDaysAgo : false;
+      })
+      .map((u) => Number(u.engineer_id || 0))
+      .filter((id) => id > 0)
+  );
+
+  const overdueCount = (reminderItems || []).filter((r) => String(r.type || "").toLowerCase().includes("overdue")).length;
+  const staleCount = (reminderItems || []).filter((r) => String(r.type || "").toLowerCase() === "stale_project").length;
+
+  projectsCountEl.textContent = projectItems.length;
+  projectsBreakdownEl.textContent = `${liveCount} Live · ${devCount} In Development · ${stagingCount} Staging`;
+
+  engineersCountEl.textContent = engineerItems.length;
+  engineersActiveWeekEl.textContent = `${activeEngineerIds.size} active this week`;
+
+  overdueCountEl.textContent = overdueCount;
+  staleCountEl.textContent = staleCount;
+
+  renderProjectHealth(stageCounts);
+}
+
+function fillEngineerDropdown(engineers) {
+  const items = Array.isArray(engineers) ? engineers : [];
+  quickEngineerIdEl.innerHTML = '<option value="">Select engineer</option>' +
+    items.map((e) => `<option value="${e.id}">${esc(e.name)}${e.role ? ` (${esc(e.role)})` : ""}</option>`).join("");
+  // Auto-select logged-in engineer
+  const myId = {{ current_user.id if current_user else 'null' }};
+  if (myId) quickEngineerIdEl.value = myId;
+}
+
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+}
+
+async function loadDashboardData() {
+  updateQuickLogMessage("neutral", "");
+  todayActivityFeedEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading...</p>';
+  try {
+    const [projectsPayload, engineersPayload, remindersPayload, updatesPayload] = await Promise.all([
+      getJson('/projects'),
+      getJson('/engineers'),
+      getJson('/reminders'),
+      getJson('/updates'),
+    ]);
+
+    const projectItems = Array.isArray(projectsPayload.items) ? projectsPayload.items : [];
+    const engineerItems = Array.isArray(engineersPayload.items) ? engineersPayload.items : [];
+    const reminderItems = Array.isArray(remindersPayload.items) ? remindersPayload.items : [];
+    const updateItems = Array.isArray(updatesPayload.items) ? updatesPayload.items : [];
+
+    _dashboardUpdates = updateItems;
+
+    setSummary(projectItems, engineerItems, reminderItems, updateItems);
+    renderTodayActivity(updateItems);
+    fillEngineerDropdown(engineerItems);
+  } catch (err) {
+    projectsCountEl.textContent = '-';
+    projectsBreakdownEl.textContent = '-';
+    engineersCountEl.textContent = '-';
+    engineersActiveWeekEl.textContent = '-';
+    overdueCountEl.textContent = '-';
+    staleCountEl.textContent = '-';
+    healthMetaEl.textContent = 'Error';
+    todayActivityMetaEl.textContent = 'Error';
+    todayActivityFeedEl.innerHTML = `<p class="text-sm text-red-700">${esc(err.message || 'Unable to load dashboard data.')}</p>`;
+  }
+}
+
+quickLogFormEl.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const engineerId = Number(quickEngineerIdEl.value);
+  const updateText = quickUpdateTextEl.value.trim();
+
+  if (!engineerId) {
+    updateQuickLogMessage("error", "Please select an engineer.");
+    return;
+  }
+  if (!updateText) {
+    updateQuickLogMessage("error", "Please enter an update.");
+    return;
+  }
+
+  quickSubmitBtnEl.disabled = true;
+  updateQuickLogMessage("neutral", "Submitting update...");
+
+  try {
+    const res = await fetch('/updates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        engineer_id: engineerId,
+        update_text: updateText,
+        date: new Date().toISOString().slice(0, 10),
+      }),
+    });
+
+    const payload = await res.json();
+    if (!res.ok) {
+      updateQuickLogMessage("error", payload.error || 'Failed to submit update.');
+      return;
+    }
+
+    quickUpdateTextEl.value = '';
+    updateQuickLogMessage("success", payload.message || 'Update saved successfully.');
+
+    const updatesPayload = await getJson('/updates');
+    const updateItems = Array.isArray(updatesPayload.items) ? updatesPayload.items : [];
+    _dashboardUpdates = updateItems;
+    renderTodayActivity(updateItems);
+  } catch (err) {
+    updateQuickLogMessage("error", err.message || 'Failed to submit update.');
+  } finally {
+    quickSubmitBtnEl.disabled = false;
+  }
+});
+
+document.getElementById('refreshDashboardBtn').addEventListener('click', loadDashboardData);
+document.addEventListener('DOMContentLoaded', loadDashboardData);
+</script>
+{% endblock %}

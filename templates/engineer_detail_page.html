@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block page_title %}Engineer Detail{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto py-6" data-engineer-id="{{ engineer_id }}" id="engineerPage">
+  <a href="/engineers-page" class="inline-block text-sm font-semibold text-[#bb0014] hover:underline mb-4">Back to Engineers</a>
+  <div class="app-card p-6">
+    <h1 class="text-3xl font-extrabold mb-1">Engineer Detail</h1>
+    <p class="text-sm text-[#5e3f3c] mb-5">Edit engineer profile and inspect active assignments.</p>
+
+    <form id="engineerForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 hidden">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Name</label>
+        <input id="name" class="app-input" required />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Email</label>
+        <input id="email" type="email" class="app-input" required />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Role</label>
+        <input id="role" class="app-input" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Phone Number</label>
+        <input id="phone_number" class="app-input" />
+      </div>
+      <div class="md:col-span-2 flex gap-2">
+        <button type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 text-sm font-semibold">Save</button>
+        <button id="reloadEngineer" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold border border-[#e8bcb7]/50">Reload</button>
+      </div>
+    </form>
+    <div id="engineerMessage" class="mb-4 text-sm"></div>
+
+    <section>
+      <h2 class="text-xl font-bold mb-3">Assigned Projects</h2>
+      <div class="app-table-shell rounded-lg border border-[#e8bcb7]/40 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="app-table-head"><tr><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Project</th><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Client</th><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Stage</th></tr></thead>
+          <tbody id="projectsBody" class="divide-y divide-[#e8bcb7]/40"><tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="3">Loading projects...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-8 pt-6 border-t border-[#e8bcb7]/40">
+      <h2 class="text-xl font-bold mb-4">Work In Progress</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article class="app-card p-5">
+          <h3 class="text-base font-bold mb-3">Recent Updates</h3>
+          <div id="wipRecent" class="space-y-3 text-sm text-[#2f2f2f]">
+            <p class="text-sm text-[#5e3f3c]">Loading recent updates...</p>
+          </div>
+        </article>
+
+        <article class="app-card p-5">
+          <h3 class="text-base font-bold mb-3">Current Tasks</h3>
+          <div id="wipCurrent" class="space-y-3 text-sm text-[#2f2f2f]">
+            <p class="text-sm text-[#5e3f3c]">Loading current tasks...</p>
+          </div>
+        </article>
+
+        <article class="app-card p-5">
+          <h3 class="text-base font-bold mb-3">Blockers</h3>
+          <div id="wipBlockers" class="space-y-3 text-sm text-[#2f2f2f]">
+            <p class="text-sm text-[#5e3f3c]">Loading blockers...</p>
+          </div>
+        </article>
+
+        <article class="app-card p-5">
+          <h3 class="text-base font-bold mb-3">Upcoming Tasks</h3>
+          <div id="wipUpcoming" class="text-sm text-[#5e3f3c] bg-[#fbf8ff] border border-[#e8bcb7]/40 rounded-lg px-3 py-2">
+            Upcoming tasks will appear here once logged
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const engineerId = Number(document.getElementById('engineerPage').dataset.engineerId || 0);
+const bodyEl = document.getElementById('projectsBody');
+const wipRecentEl = document.getElementById('wipRecent');
+const wipCurrentEl = document.getElementById('wipCurrent');
+const wipBlockersEl = document.getElementById('wipBlockers');
+const wipUpcomingEl = document.getElementById('wipUpcoming');
+const form = document.getElementById('engineerForm');
+const msg = document.getElementById('engineerMessage');
+function esc(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function hasFeedTerm(value){
+  return String(value || '').toLowerCase().includes('feed');
+}
+
+function filterOutFeed(items){
+  return (Array.isArray(items) ? items : []).filter((item)=>{
+    const text = [item.project_name, item.client_name, item.update_text, item.project, item.client].join(' ');
+    return !hasFeedTerm(text);
+  });
+}
+
+function fmtDate(value){
+  if(!value) return '-';
+  const d = new Date(value);
+  if(Number.isNaN(d.getTime())) return esc(value);
+  return d.toLocaleDateString();
+}
+
+function renderUpdateList(el, items, emptyMessage){
+  if(!Array.isArray(items) || !items.length){
+    el.innerHTML = `<p class="text-sm text-[#5e3f3c]">${esc(emptyMessage)}</p>`;
+    return;
+  }
+
+  el.innerHTML = items.map((u)=>`
+    <div class="rounded-lg border border-[#e8bcb7]/40 bg-[#fbf8ff] px-3 py-2">
+      <div class="flex items-start justify-between gap-3 mb-1">
+        <div>
+          <p class="font-semibold">${esc(u.project_name || 'Unknown Project')}</p>
+          <p class="text-xs text-[#5e3f3c]">${esc(u.client_name || 'Unknown Client')}${u.status ? ` · ${esc(u.status)}` : ''}</p>
+        </div>
+        <span class="text-xs text-[#5e3f3c] text-right whitespace-nowrap">${fmtDate(u.update_date)}</span>
+      </div>
+      <p class="text-sm text-[#2f2f2f] whitespace-pre-wrap">${u.html_url ? `<a href="${esc(u.html_url)}" target="_blank" rel="noopener" class="text-[#000767] hover:underline">${esc(u.update_text || '')}</a>` : esc(u.update_text || '')}</p>
+    </div>
+  `).join('');
+}
+
+function renderBlockers(items){
+  const visible = filterOutFeed(items);
+  if(!visible.length){
+    wipBlockersEl.innerHTML = '<p class="text-sm text-green-700">✅ No blockers reported</p>';
+    return;
+  }
+
+  wipBlockersEl.innerHTML = visible.map((u)=>`
+    <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
+      <p class="font-semibold text-red-800">⚠️ ${esc(u.project_name || 'Unknown Project')}</p>
+      <p class="text-sm text-red-800 whitespace-pre-wrap mt-1">${u.html_url ? `<a href="${esc(u.html_url)}" target="_blank" rel="noopener" class="underline">${esc(u.update_text || '')}</a>` : esc(u.update_text || '')}</p>
+    </div>
+  `).join('');
+}
+
+function renderUpcoming(items){
+  const visible = filterOutFeed(items);
+  if(!visible.length){
+    wipUpcomingEl.innerHTML = '<div class="text-sm text-[#5e3f3c] bg-[#fbf8ff] border border-[#e8bcb7]/40 rounded-lg px-3 py-2">Upcoming tasks will appear here once logged</div>';
+    return;
+  }
+
+  wipUpcomingEl.innerHTML = visible.map((u)=>`
+    <div class="rounded-lg border border-[#e8bcb7]/40 bg-[#fbf8ff] px-3 py-2">
+      <div class="flex items-start justify-between gap-3 mb-1">
+        <div>
+          <p class="font-semibold">${esc(u.project_name || 'Unknown Project')}</p>
+          <p class="text-xs text-[#5e3f3c]">${esc(u.client_name || 'Unknown Client')}${u.status ? ` · ${esc(u.status)}` : ''}</p>
+        </div>
+        <span class="text-xs text-[#5e3f3c] text-right whitespace-nowrap">${fmtDate(u.update_date)}</span>
+      </div>
+      <p class="text-sm text-[#2f2f2f] whitespace-pre-wrap">${u.html_url ? `<a href="${esc(u.html_url)}" target="_blank" rel="noopener" class="text-[#000767] hover:underline">${esc(u.update_text || '')}</a>` : esc(u.update_text || '')}</p>
+    </div>
+  `).join('');
+}
+
+function setWipLoading(){
+  wipRecentEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading recent updates...</p>';
+  wipCurrentEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading current tasks...</p>';
+  wipBlockersEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading blockers...</p>';
+  wipUpcomingEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading upcoming tasks...</p>';
+}
+
+function setWipError(message){
+  const friendly = esc(message || 'Unable to load work in progress right now.');
+  wipRecentEl.innerHTML = `<p class="text-sm text-red-700">${friendly}</p>`;
+  wipCurrentEl.innerHTML = `<p class="text-sm text-red-700">${friendly}</p>`;
+  wipBlockersEl.innerHTML = `<p class="text-sm text-red-700">${friendly}</p>`;
+  wipUpcomingEl.innerHTML = `<p class="text-sm text-red-700">${friendly}</p>`;
+}
+
+async function readJsonSafely(res){
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if(contentType.includes('application/json')){
+    return await res.json();
+  }
+
+  const bodyText = await res.text();
+  if(bodyText.trim().toLowerCase().startsWith('<!doctype') || bodyText.trim().startsWith('<html')){
+    return { error: `Server returned ${res.status}. Please restart the backend to load latest routes.` };
+  }
+
+  return { error: bodyText || `Unexpected response format (${res.status})` };
+}
+
+function setMsg(text, ok=false){
+  msg.textContent = text || '';
+  msg.className = ok ? 'mb-4 text-sm text-green-700' : 'mb-4 text-sm text-red-700';
+}
+
+function fillEngineer(e){
+  ['name','email','role','phone_number'].forEach((k)=>{
+    const el = document.getElementById(k);
+    if (el) el.value = e[k] || '';
+  });
+}
+
+async function loadDetail(){
+  setMsg('');
+  setWipLoading();
+  try {
+    const [engineerRes, wipRes] = await Promise.all([
+      fetch(`/engineers/${engineerId}`),
+      fetch(`/engineers/${engineerId}/work-in-progress`),
+    ]);
+
+    if(!engineerRes.ok) throw new Error(`Could not load engineer (${engineerRes.status})`);
+
+    const payload = await readJsonSafely(engineerRes);
+    const e = payload.engineer || {};
+    const projects = filterOutFeed(payload.projects);
+    fillEngineer(e);
+    form.classList.remove('hidden');
+
+    const wipPayload = await readJsonSafely(wipRes);
+    if(wipRes.ok){
+      renderUpdateList(wipRecentEl, filterOutFeed(wipPayload.recent_updates), 'No recent updates logged');
+      renderUpdateList(wipCurrentEl, filterOutFeed(wipPayload.current_tasks), 'No tasks logged this week');
+      renderBlockers(wipPayload.blockers);
+      renderUpcoming(wipPayload.upcoming);
+    } else {
+      setWipError(wipPayload.error || 'Could not load work in progress.');
+    }
+
+    if(!projects.length){ bodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="3">No assigned projects found.</td></tr>'; return; }
+    bodyEl.innerHTML = projects.map(p=>`<tr><td class="px-4 py-3 text-sm font-medium"><a class="text-[#bb0014] hover:underline" href="/projects-page/${p.project_id}">${esc(p.project_name)}</a></td><td class="px-4 py-3 text-sm">${esc(p.client || '-')}</td><td class="px-4 py-3 text-sm">${esc(p.stage || '-')}</td></tr>`).join('');
+  } catch(err) {
+    form.classList.add('hidden');
+    bodyEl.innerHTML = `<tr><td class="px-4 py-3 text-sm text-red-700" colspan="3">${esc(err.message || 'Unable to load engineer detail.')}</td></tr>`;
+    setWipError('Could not load work in progress right now.');
+  }
+}
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  setMsg('Saving...');
+  const body = {
+    name: document.getElementById('name').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    role: document.getElementById('role').value.trim(),
+    phone_number: document.getElementById('phone_number').value.trim()
+  };
+
+  try {
+    const res = await fetch(`/engineers/${engineerId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Failed to save engineer.');
+    setMsg('Engineer updated successfully.', true);
+    await loadDetail();
+  } catch (err) {
+    setMsg(err.message || 'Failed to save engineer.');
+  }
+});
+
+document.getElementById('reloadEngineer').addEventListener('click', loadDetail);
+document.addEventListener('DOMContentLoaded', loadDetail);
+</script>
+{% endblock %}

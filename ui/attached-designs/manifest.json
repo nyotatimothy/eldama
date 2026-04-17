@@ -1,0 +1,57 @@
+[
+  {
+    "index": 1,
+    "title": "Design System",
+    "file": "ui/attached-designs/01_design-system.html"
+  },
+  {
+    "index": 2,
+    "title": "Projects List",
+    "file": "ui/attached-designs/02_projects-list.html"
+  },
+  {
+    "index": 3,
+    "title": "Project Detail",
+    "file": "ui/attached-designs/03_project-detail.html"
+  },
+  {
+    "index": 4,
+    "title": "Dashboard",
+    "file": "ui/attached-designs/04_dashboard.html"
+  },
+  {
+    "index": 5,
+    "title": "Engineers Directory",
+    "file": "ui/attached-designs/05_engineers-directory.html"
+  },
+  {
+    "index": 6,
+    "title": "Daily Updates",
+    "file": "ui/attached-designs/06_daily-updates.html"
+  },
+  {
+    "index": 7,
+    "title": "Compliance Tracker",
+    "file": "ui/attached-designs/07_compliance-tracker.html"
+  },
+  {
+    "index": 8,
+    "title": "Knowledge Base",
+    "file": "ui/attached-designs/08_knowledge-base.html"
+  },
+  {
+    "index": 9,
+    "title": "Email Tracker",
+    "file": "ui/attached-designs/09_email-tracker.html"
+  },
+  {
+    "index": 10,
+    "title": "AI Assistant Chat",
+    "file": "ui/attached-designs/10_ai-assistant-chat.html"
+  },
+  {
+    "index": 11,
+    "title": "Design System",
+    "file": "ui/attached-designs/11_design-system.html"
+  }
+]

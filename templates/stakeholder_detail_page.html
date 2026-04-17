@@ -1,0 +1,605 @@
+{% extends "base.html" %}
+{% block page_title %}Stakeholder Detail{% endblock %}
+{% block head_extras %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto py-6" data-stakeholder-id="{{ stakeholder_id }}" id="stakeholderPage">
+  <a href="/stakeholders-page" class="inline-block text-sm font-semibold text-[#bb0014] hover:underline mb-4">Back to Stakeholders</a>
+  <a href="/stakeholder-views-page" class="inline-block text-sm font-semibold text-[#1b247f] hover:underline mb-4 ml-4">Manage Stakeholder Views</a>
+  <div class="bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+    <div class="flex items-start justify-between gap-4 mb-5">
+      <div>
+        <h1 class="text-3xl font-extrabold mb-1">Stakeholder Detail</h1>
+        <p class="text-sm text-[#5e3f3c]">Review stakeholder info and manage linked projects.</p>
+      </div>
+      <button id="weeklyReportBtn" type="button" class="bg-[#000767] text-white rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap flex-shrink-0">Generate Report</button>
+    </div>
+
+    <div id="stakeholderSummary" class="mb-5 rounded-xl border border-[#e8bcb7]/40 bg-[#fbf8ff] p-4">
+      <p class="text-sm text-[#5e3f3c]">Loading stakeholder summary...</p>
+    </div>
+
+    <form id="stakeholderForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 hidden">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Name</label>
+        <input id="name" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2" required />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Email</label>
+        <input id="email" type="email" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Role</label>
+        <input id="role" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Type</label>
+        <select id="type" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2">
+          <option value="external">External</option>
+          <option value="internal">Internal</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Organisation</label>
+        <input id="organisation" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2" />
+      </div>
+      <div class="md:col-span-2 flex gap-2">
+        <button type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 text-sm font-semibold">Save</button>
+        <button id="reloadStakeholder" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold border border-[#e8bcb7]/50">Reload</button>
+      </div>
+    </form>
+    <div id="stakeholderMessage" class="mb-4 text-sm"></div>
+
+    <section class="mt-2">
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <h2 class="text-xl font-bold">Linked Projects</h2>
+      </div>
+      <div class="rounded-lg border border-[#e8bcb7]/40 overflow-hidden mb-5">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-[#f4f2ff]"><tr><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Project</th><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Client</th><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Stage</th><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Link Role</th><th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Actions</th></tr></thead>
+          <tbody id="projectsBody" class="divide-y divide-[#e8bcb7]/40"><tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="5">Loading linked projects...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="rounded-xl border border-[#e8bcb7]/40 bg-[#fbf8ff] p-4">
+        <h3 class="text-base font-bold mb-3">Link to Project</h3>
+        <form id="linkProjectForm" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Project</label>
+            <select id="projectId" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-white" required>
+              <option value="">Select a project</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Link Role</label>
+            <input id="linkRole" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-white" placeholder="Client Contact" />
+          </div>
+          <div>
+            <button type="submit" class="bg-[#000767] text-white rounded-lg px-4 py-2 text-sm font-semibold">Add Link</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Weekly Report Modal -->
+<div id="weeklyReportOverlay" class="fixed inset-0 z-[200] hidden" aria-hidden="true">
+  <div class="absolute inset-0 bg-[#000767]/65" id="weeklyReportBackdrop"></div>
+  <div class="relative min-h-screen flex items-start justify-center p-4 pt-10 overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-xl bg-white shadow-[0px_16px_40px_rgba(0,7,103,0.28)] border border-[#e8bcb7]/45 overflow-hidden flex flex-col" style="max-height:90vh">
+      <div class="px-6 py-4 border-b border-[#e8bcb7]/45 bg-[#000767] flex items-center justify-between flex-shrink-0">
+        <div>
+          <h3 id="wrModalTitle" class="text-lg font-extrabold text-white">📊 Weekly Report</h3>
+          <p id="wrModalSubtitle" class="text-xs text-blue-200 mt-0.5"></p>
+        </div>
+        <button id="weeklyReportClose" type="button" class="text-white/70 hover:text-white text-2xl leading-none font-light">&times;</button>
+      </div>
+      <div id="wrModalBody" class="overflow-y-auto flex-1 px-6 py-5">
+        <p class="text-sm text-[#5e3f3c]">Loading...</p>
+      </div>
+      <div class="px-6 py-4 border-t border-[#e8bcb7]/45 bg-[#fbf8ff] flex justify-end items-center gap-2 flex-shrink-0">
+        <button id="wrDownloadPdf" type="button" class="bg-[#000767] text-white rounded-full px-4 py-2 text-sm font-semibold">⬇ Download PDF</button>
+        <button id="weeklyReportCloseFooter" type="button" class="rounded-full px-4 py-2 text-sm font-semibold border border-[#e8bcb7]/50">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const stakeholderId = Number(document.getElementById('stakeholderPage').dataset.stakeholderId || 0);
+const projectsBodyEl = document.getElementById('projectsBody');
+const stakeholderFormEl = document.getElementById('stakeholderForm');
+const stakeholderMsgEl = document.getElementById('stakeholderMessage');
+const summaryEl = document.getElementById('stakeholderSummary');
+const projectSelectEl = document.getElementById('projectId');
+let availableProjects = [];
+
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function typeBadge(type){
+  const value = String(type || '').toLowerCase();
+  if(value === 'internal'){
+    return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#000767] text-white">Internal</span>';
+  }
+  return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#0d9488] text-white">External</span>';
+}
+
+function setMsg(text, ok=false){
+  stakeholderMsgEl.textContent = text || '';
+  stakeholderMsgEl.className = ok ? 'mb-4 text-sm text-green-700' : 'mb-4 text-sm text-red-700';
+}
+
+function fillStakeholder(item){
+  ['name','email','role','type','organisation'].forEach((k)=>{
+    const el = document.getElementById(k);
+    if(el) el.value = item[k] || (k === 'type' ? 'external' : '');
+  });
+}
+
+function renderSummary(item){
+  summaryEl.innerHTML = `
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold">${esc(item.name || 'Unknown Stakeholder')}</h2>
+        <p class="text-sm text-[#5e3f3c] mt-1">${esc(item.role || 'Role not set')}</p>
+        <p class="text-sm text-[#5e3f3c] mt-2">${esc(item.email || 'No email')}</p>
+        <p class="text-sm text-[#5e3f3c] mt-1">${esc(item.organisation || 'No organisation')}</p>
+      </div>
+      <div>${typeBadge(item.type)}</div>
+    </div>
+  `;
+}
+
+function renderProjects(projects){
+  if(!Array.isArray(projects) || !projects.length){
+    projectsBodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="5">No linked projects found.</td></tr>';
+    return;
+  }
+
+  projectsBodyEl.innerHTML = projects.map((p)=>`
+    <tr>
+      <td class="px-4 py-3 text-sm font-medium"><a class="text-[#bb0014] hover:underline" href="/projects-page/${p.project_id}">${esc(p.project_name)}</a></td>
+      <td class="px-4 py-3 text-sm">${esc(p.client || '-')}</td>
+      <td class="px-4 py-3 text-sm">${esc(p.stage || '-')}</td>
+      <td class="px-4 py-3 text-sm">${esc(p.link_role || '-')}</td>
+      <td class="px-4 py-3 text-sm"><button class="border border-red-200 text-red-700 rounded-full px-3 py-1 text-xs font-semibold" data-unlink="${p.project_id}" data-name="${esc(p.project_name)}">Unlink</button></td>
+    </tr>
+  `).join('');
+
+  projectsBodyEl.querySelectorAll('[data-unlink]').forEach((el)=>el.addEventListener('click', ()=>{
+    const projectId = Number(el.getAttribute('data-unlink'));
+    const projectName = el.getAttribute('data-name') || 'this project';
+    showConfirm(`Unlink ${projectName} from this stakeholder?`, async ()=>{
+      const res = await fetch(`/stakeholders/${stakeholderId}/projects/${projectId}`, { method: 'DELETE' });
+      const payload = await res.json();
+      if(!res.ok) throw new Error(payload.error || 'Failed to unlink project.');
+      await loadDetail();
+    }, 'Confirm Removal', { confirmLabel: 'Remove' });
+  }));
+}
+
+function renderProjectOptions(projects){
+  const currentValue = projectSelectEl.value;
+  projectSelectEl.innerHTML = '<option value="">Select a project</option>' + projects.map((p)=>`<option value="${p.id}">${esc(p.name)}${p.client_name ? ` (${esc(p.client_name)})` : ''}</option>`).join('');
+  if(currentValue){ projectSelectEl.value = currentValue; }
+}
+
+async function loadProjects(){
+  try {
+    const res = await fetch('/projects');
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || 'Failed to load projects.');
+    availableProjects = Array.isArray(payload.items) ? payload.items : [];
+    renderProjectOptions(availableProjects);
+  } catch (err) {
+    projectSelectEl.innerHTML = '<option value="">Unable to load projects</option>';
+  }
+}
+
+async function loadDetail(){
+  setMsg('');
+  try {
+    const res = await fetch(`/stakeholders/${stakeholderId}`);
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || `Could not load stakeholder (${res.status})`);
+    const stakeholder = payload.stakeholder || {};
+    const projects = Array.isArray(payload.projects) ? payload.projects : [];
+    fillStakeholder(stakeholder);
+    renderSummary(stakeholder);
+    renderProjects(projects);
+    stakeholderFormEl.classList.remove('hidden');
+  } catch (err) {
+    stakeholderFormEl.classList.add('hidden');
+    summaryEl.innerHTML = `<p class="text-sm text-red-700">${esc(err.message || 'Unable to load stakeholder detail.')}</p>`;
+    projectsBodyEl.innerHTML = `<tr><td class="px-4 py-3 text-sm text-red-700" colspan="5">${esc(err.message || 'Unable to load stakeholder projects.')}</td></tr>`;
+  }
+}
+
+stakeholderFormEl.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  setMsg('Saving...');
+  const body = {
+    name: document.getElementById('name').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    role: document.getElementById('role').value.trim(),
+    type: document.getElementById('type').value,
+    organisation: document.getElementById('organisation').value.trim(),
+  };
+
+  try {
+    const res = await fetch(`/stakeholders/${stakeholderId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || 'Failed to save stakeholder.');
+    setMsg('Stakeholder updated successfully.', true);
+    await loadDetail();
+  } catch (err) {
+    setMsg(err.message || 'Failed to save stakeholder.');
+  }
+});
+
+document.getElementById('linkProjectForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const projectId = document.getElementById('projectId').value;
+  const linkRole = document.getElementById('linkRole').value.trim() || 'Client Contact';
+  if(!projectId){
+    setMsg('Please select a project to link.');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/stakeholders/${stakeholderId}/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project_id: Number(projectId), link_role: linkRole }),
+    });
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || 'Failed to link stakeholder to project.');
+    document.getElementById('linkProjectForm').reset();
+    await loadDetail();
+  } catch (err) {
+    showAlert(err.message || 'Failed to link stakeholder to project.', 'error', 'Link Failed');
+  }
+});
+
+document.getElementById('reloadStakeholder').addEventListener('click', loadDetail);
+document.addEventListener('DOMContentLoaded', async ()=>{
+  await Promise.all([loadProjects(), loadDetail()]);
+});
+
+// ── Weekly Report ─────────────────────────────────────────────────────────────
+
+let _weeklyReportData = null;
+
+function stageClassWr(stage) {
+  const key = (stage || '').toLowerCase();
+  const map = {
+    live:     'bg-green-100 text-green-800',
+    dev:      'bg-blue-100 text-blue-800',
+    staging:  'bg-yellow-100 text-yellow-800',
+    roadmap:  'bg-purple-100 text-purple-800',
+  };
+  return map[key] || 'bg-gray-100 text-gray-700';
+}
+
+function formatDate(d) {
+  if (!d) return '–';
+  const parts = String(d).split('-');
+  if (parts.length >= 3) {
+    const year = parts[0], month = parts[1], day = parts[2];
+    const dt = new Date(year, parseInt(month) - 1, parseInt(day));
+    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  return d;
+}
+
+function stageClass(stage) {
+  const key = (stage || '').toLowerCase();
+  const map = {
+    live: 'bg-green-100 text-green-800',
+    dev: 'bg-blue-100 text-blue-800',
+    staging: 'bg-yellow-100 text-yellow-800',
+    roadmap: 'bg-purple-100 text-purple-800',
+  };
+  return map[key] || 'bg-gray-100 text-gray-700';
+}
+
+function buildWeeklyReportHtml(payload) {
+  const s = payload.summary || {};
+  const summaryText = payload.summary_text || '';
+  const generatedAt = payload.generated_at || '';
+  const projects = Array.isArray(payload.projects) ? payload.projects : [];
+
+  const totalUpdates = projects.reduce((acc, p) => acc + ((p.latest_updates || p.updates_this_week || []).length), 0);
+  const totalForms = projects.reduce((acc, p) => acc + ((p.compliance_forms || []).length), 0);
+  const totalEmails = projects.reduce((acc, p) => acc + ((p.recent_emails || []).length), 0);
+
+  let html = `
+    ${summaryText ? `<div class="rounded-lg border border-[#e8bcb7]/35 bg-[#fbf8ff] p-3 mb-4"><p class="text-sm text-[#000767]">${esc(summaryText)}</p></div>` : ''}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div class="rounded-lg bg-[#f4f2ff] p-3 text-center">
+        <div class="text-2xl font-extrabold text-[#000767]">${s.total_projects || projects.length || 0}</div>
+        <div class="text-[10px] uppercase tracking-wider text-[#5e3f3c] mt-0.5">Total Projects</div>
+      </div>
+      <div class="rounded-lg bg-[#f4f2ff] p-3 text-center">
+        <div class="text-2xl font-extrabold text-green-700">${s.recent_updates || totalUpdates || 0}</div>
+        <div class="text-[10px] uppercase tracking-wider text-[#5e3f3c] mt-0.5">Recent Updates</div>
+      </div>
+      <div class="rounded-lg bg-[#f4f2ff] p-3 text-center">
+        <div class="text-2xl font-extrabold text-red-700">${s.compliance_items || totalForms || 0}</div>
+        <div class="text-[10px] uppercase tracking-wider text-[#5e3f3c] mt-0.5">Compliance Items</div>
+      </div>
+      <div class="rounded-lg bg-[#f4f2ff] p-3 text-center">
+        <div class="text-2xl font-extrabold text-blue-700">${s.recent_emails || totalEmails || 0}</div>
+        <div class="text-[10px] uppercase tracking-wider text-[#5e3f3c] mt-0.5">Recent Emails</div>
+      </div>
+    </div>
+    ${generatedAt ? `<p class="text-xs text-[#5e3f3c] mb-3">Generated: ${formatDate(generatedAt)}</p>` : ''}
+  `;
+
+  if (!projects.length) {
+    html += '<p class="text-sm text-[#5e3f3c] py-4">No linked projects this week.</p>';
+    return html;
+  }
+
+  projects.forEach((proj) => {
+    const updates = Array.isArray(proj.latest_updates) ? proj.latest_updates : (Array.isArray(proj.updates_this_week) ? proj.updates_this_week : []);
+    const forms = Array.isArray(proj.compliance_forms) ? proj.compliance_forms : [];
+    const emails = Array.isArray(proj.recent_emails) ? proj.recent_emails : [];
+
+    html += `
+      <div class="rounded-lg border border-[#e8bcb7]/40 p-4 mb-4">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h4 class="font-bold text-[#000767]">${esc(proj.project_name || 'Project')}</h4>
+            <p class="text-xs text-[#5e3f3c] mt-0.5">${esc(proj.client_name || '–')}</p>
+          </div>
+          <span class="inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${stageClass(proj.stage)}">${esc(proj.stage || '–')}</span>
+        </div>
+        <div class="text-xs text-[#5e3f3c] mb-3">
+          <span class="inline-block bg-[#f4f2ff] rounded-full px-2.5 py-1">Lead: ${esc(proj.engineering_lead || '–')}</span>
+        </div>
+    `;
+
+    if (updates.length) {
+      html += `<div class="mb-3"><h5 class="text-xs font-bold uppercase text-[#5e3f3c] mb-1.5">📝 Updates This Week</h5>`;
+      updates.forEach((upd) => {
+        html += `<div class="rounded bg-blue-50 p-2 mb-1 text-xs"><p class="font-semibold text-blue-900">${esc(upd.engineer_name || '–')}</p><p class="text-blue-800 mt-0.5">${esc(upd.update_text || '')}</p><p class="text-blue-700 text-[11px] mt-0.5">${formatDate(upd.update_date)}</p></div>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="mb-3 text-xs text-[#5e3f3c] italic">No updates logged this week.</div>';
+    }
+
+    if (forms.length) {
+      html += `<div><h5 class="text-xs font-bold uppercase text-[#5e3f3c] mb-1.5">📋 Compliance Forms</h5>`;
+      forms.forEach((form) => {
+        const statusClass = (form.status || '').toLowerCase() === 'overdue' ? 'bg-red-100 text-red-800' : 'bg-orange-100 text-orange-800';
+        html += `<div class="flex justify-between items-center text-xs p-2 rounded bg-orange-50 mb-1"><div><p class="font-semibold text-orange-900">${esc(form.form_name || '–')}</p><p class="text-orange-800">${formatDate(form.due_date)}</p></div><span class="inline-block rounded-full px-2 py-1 text-[10px] font-semibold ${statusClass}">${esc(form.status || '–')}</span></div>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="text-xs text-[#5e3f3c] italic">No overdue or upcoming compliance forms.</div>';
+    }
+
+    if (emails.length) {
+      html += `<div class="mt-3"><h5 class="text-xs font-bold uppercase text-[#5e3f3c] mb-1.5">✉ Recent Emails (14 days)</h5>`;
+      emails.forEach((em) => {
+        html += `<div class="rounded bg-[#f4f2ff] p-2 mb-1 text-xs"><p class="font-semibold text-[#000767]">${esc(em.subject || '(no subject)')}</p><p class="text-[#5e3f3c] mt-0.5">${esc(em.sender || 'Unknown sender')} · ${formatDate(em.date_sent)}</p></div>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="mt-3 text-xs text-[#5e3f3c] italic">No recent project-linked emails in the last 14 days.</div>';
+    }
+
+    html += '</div>';
+  });
+
+  return html;
+}
+
+async function openWeeklyReportModal() {
+  const button = document.getElementById('weeklyReportBtn');
+  const overlay   = document.getElementById('weeklyReportOverlay');
+  const bodyEl    = document.getElementById('wrModalBody');
+  const titleEl   = document.getElementById('wrModalTitle');
+  const subtitleEl = document.getElementById('wrModalSubtitle');
+  const oldLabel = button.textContent;
+
+  _weeklyReportData = null;
+  button.disabled = true;
+  button.classList.add('opacity-70', 'cursor-not-allowed');
+  button.textContent = 'Loading...';
+  bodyEl.innerHTML = '<p class="text-sm text-[#5e3f3c] py-6 text-center">Loading report…</p>';
+  overlay.classList.remove('hidden');
+  overlay.setAttribute('aria-hidden', 'false');
+
+  try {
+    const res = await fetch(`/stakeholders/${stakeholderId}/report`, { method: 'POST' });
+    const report = await res.json();
+    if (!res.ok) throw new Error(report.error || 'Failed to load report.');
+    _weeklyReportData = report;
+    const sh = report.stakeholder || {};
+    titleEl.textContent = `📊 Weekly Report — ${esc(sh.name || 'Stakeholder')}`;
+    subtitleEl.textContent = report.generated_at ? `Generated ${formatDate(report.generated_at)}` : '';
+    bodyEl.innerHTML = buildWeeklyReportHtml(report);
+  } catch (err) {
+    bodyEl.innerHTML = `<p class="text-sm text-red-700 py-4">${esc(err.message || 'Failed to load report.')}</p>`;
+  } finally {
+    button.disabled = false;
+    button.classList.remove('opacity-70', 'cursor-not-allowed');
+    button.textContent = oldLabel;
+  }
+}
+
+function closeWeeklyReportModal() {
+  const overlay = document.getElementById('weeklyReportOverlay');
+  overlay.classList.add('hidden');
+  overlay.setAttribute('aria-hidden', 'true');
+}
+
+function downloadWeeklyReportPdf() {
+  if (!_weeklyReportData || !window.jspdf) {
+    showAlert('Report not loaded or PDF library unavailable.', 'error', 'Export Failed');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const report = _weeklyReportData;
+  const sh = report.stakeholder || {};
+  const s = report.summary || {};
+  const projects = Array.isArray(report.projects) ? report.projects : [];
+
+  const pageWidth  = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin     = 15;
+  let y = margin;
+
+  // Title
+  doc.setFontSize(16);
+  doc.setFont(undefined, 'bold');
+  doc.text('Weekly Report', margin, y);
+  y += 8;
+
+  // Stakeholder & Period
+  doc.setFontSize(10);
+  doc.setFont(undefined, 'normal');
+  doc.setTextColor(50, 50, 50);
+  doc.text(`${sh.name || 'Stakeholder'} · ${sh.organisation || ''}`, margin, y);
+  y += 5;
+  doc.text(report.generated_at ? `Generated ${formatDate(report.generated_at)}` : '', margin, y);
+  y += 8;
+
+  // Summary stats
+  doc.setFontSize(9);
+  doc.setFont(undefined, 'bold');
+  doc.setTextColor(0, 7, 103);
+  const stats = `Total Projects: ${s.total_projects || projects.length || 0} | Updates: ${s.recent_updates || 0} | Compliance: ${s.compliance_items || 0} | Emails: ${s.recent_emails || 0}`;
+  doc.text(stats, margin, y);
+  y += 7;
+
+  doc.setDrawColor(230, 180, 183);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 5;
+  doc.setTextColor(0, 0, 0);
+
+  // Projects
+  projects.forEach((proj, pIdx) => {
+    if (y + 20 > pageHeight - margin) {
+      doc.addPage();
+      y = margin;
+    }
+    doc.setFontSize(11);
+    doc.setFont(undefined, 'bold');
+    doc.text(`${proj.project_name || 'Project'}`, margin, y);
+    y += 5;
+
+    doc.setFontSize(9);
+    doc.setFont(undefined, 'normal');
+    doc.setTextColor(50, 50, 50);
+    const meta = `${proj.client_name || '–'} · ${proj.stage || '–'} · Lead: ${proj.engineering_lead || '–'}`;
+    doc.text(meta, margin, y);
+    y += 5;
+    doc.setTextColor(0, 0, 0);
+
+    const updates = Array.isArray(proj.latest_updates) ? proj.latest_updates : (Array.isArray(proj.updates_this_week) ? proj.updates_this_week : []);
+    if (updates.length) {
+      doc.setFont(undefined, 'bold');
+      doc.text('Updates:', margin, y);
+      y += 4;
+      doc.setFont(undefined, 'normal');
+      updates.forEach((upd) => {
+        if (y + 10 > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+        const updText = `${upd.engineer_name || '–'}: ${upd.update_text || ''}`;
+        const lines = doc.splitTextToSize(updText, pageWidth - 2 * margin - 4);
+        lines.forEach((line) => {
+          doc.text(line, margin + 2, y);
+          y += 4;
+        });
+        doc.setTextColor(100, 100, 100);
+        doc.text(formatDate(upd.update_date), margin + 2, y);
+        y += 3;
+        doc.setTextColor(0, 0, 0);
+      });
+    } else {
+      doc.setFont(undefined, 'italic');
+      doc.setTextColor(100, 100, 100);
+      doc.text('No updates logged this week.', margin, y);
+      doc.setTextColor(0, 0, 0);
+      y += 4;
+    }
+
+    const forms = Array.isArray(proj.compliance_forms) ? proj.compliance_forms : [];
+    if (forms.length) {
+      doc.setFont(undefined, 'bold');
+      doc.text('Compliance:', margin, y);
+      y += 4;
+      doc.setFont(undefined, 'normal');
+      forms.forEach((form) => {
+        if (y + 7 > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+        const formText = `${form.form_name || '–'} (${form.status || '–'}) Due: ${formatDate(form.due_date)}`;
+        doc.text(formText, margin + 2, y);
+        y += 4;
+      });
+    }
+
+    const emails = Array.isArray(proj.recent_emails) ? proj.recent_emails : [];
+    if (emails.length) {
+      doc.setFont(undefined, 'bold');
+      doc.text('Recent Emails:', margin, y);
+      y += 4;
+      doc.setFont(undefined, 'normal');
+      emails.forEach((em) => {
+        if (y + 8 > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+        const emailText = `${formatDate(em.date_sent)} | ${em.sender || 'Unknown'} | ${em.subject || '(no subject)'}`;
+        const lines = doc.splitTextToSize(emailText, pageWidth - 2 * margin - 4);
+        lines.forEach((line) => {
+          doc.text(line, margin + 2, y);
+          y += 4;
+        });
+      });
+    }
+
+    y += 3;
+  });
+
+  const safeName = (sh.name || 'stakeholder').replace(/[^a-z0-9]/gi, '-').toLowerCase();
+  doc.save(`Weekly-Report-${safeName}.pdf`);
+  showAlert('PDF exported successfully.', 'success', 'Export Complete');
+}
+
+async function copyWeeklyReportText() {
+  if (!_weeklyReportText) {
+    showAlert('No report text to copy yet.', 'error', 'Copy Failed');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(_weeklyReportText);
+    showAlert('Report copied to clipboard.', 'success', 'Copied');
+  } catch (err) {
+    showAlert('Clipboard copy failed.', 'error', 'Copy Failed');
+  }
+}
+
+document.getElementById('weeklyReportBtn').addEventListener('click', openWeeklyReportModal);
+document.getElementById('weeklyReportClose').addEventListener('click', closeWeeklyReportModal);
+document.getElementById('weeklyReportCloseFooter').addEventListener('click', closeWeeklyReportModal);
+document.getElementById('weeklyReportBackdrop').addEventListener('click', closeWeeklyReportModal);
+document.getElementById('wrDownloadPdf').addEventListener('click', downloadWeeklyReportPdf);
+</script>
+{% endblock %}

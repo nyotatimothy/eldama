@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TECH COE | Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#69daff",
+                        "surface-bright": "#2c2c2c",
+                        "secondary-fixed-dim": "#ddb3ff",
+                        "tertiary": "#89a5ff",
+                        "primary-fixed-dim": "#00c0ea",
+                        "surface-container-high": "#20201f",
+                        "on-tertiary-fixed-variant": "#00318e",
+                        "tertiary-container": "#7696fd",
+                        "tertiary-fixed": "#95adff",
+                        "error-container": "#9f0519",
+                        "on-error-container": "#ffa8a3",
+                        "surface-container-lowest": "#000000",
+                        "primary-dim": "#00c0ea",
+                        "surface-variant": "#262626",
+                        "on-primary-fixed-variant": "#004a5c",
+                        "outline-variant": "#484847",
+                        "surface-dim": "#0e0e0e",
+                        "surface-tint": "#69daff",
+                        "error-dim": "#d7383b",
+                        "secondary-dim": "#a533ff",
+                        "on-surface-variant": "#adaaaa",
+                        "on-tertiary": "#00236d",
+                        "on-primary-fixed": "#002a35",
+                        "on-primary-container": "#004050",
+                        "on-secondary-fixed-variant": "#7900c6",
+                        "surface": "#0e0e0e",
+                        "error": "#ff716c",
+                        "inverse-surface": "#fcf9f8",
+                        "inverse-on-surface": "#565555",
+                        "on-surface": "#ffffff",
+                        "secondary": "#c47fff",
+                        "surface-container-low": "#131313",
+                        "on-secondary-fixed": "#500086",
+                        "background": "#0e0e0e",
+                        "tertiary-dim": "#7999ff",
+                        "on-secondary-container": "#fff5ff",
+                        "on-secondary": "#340059",
+                        "inverse-primary": "#006880",
+                        "surface-container-highest": "#262626",
+                        "on-background": "#ffffff",
+                        "on-error": "#490006",
+                        "primary-container": "#00cffc",
+                        "on-tertiary-fixed": "#001345",
+                        "primary-fixed": "#00cffc",
+                        "outline": "#767575",
+                        "surface-container": "#1a1a1a",
+                        "secondary-fixed": "#e7c5ff",
+                        "secondary-container": "#8c00e5",
+                        "tertiary-fixed-dim": "#819fff",
+                        "on-tertiary-container": "#001851",
+                        "on-primary": "#004a5d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(38, 38, 38, 0.6);
+            backdrop-filter: blur(32px);
+            border-top: 1px solid rgba(105, 218, 255, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary/30">
+<!-- SideNavBar Anchor -->
+<aside class="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-neutral-900 z-50 font-['Inter'] text-sm tracking-wide">
+<div class="flex flex-col h-full py-6">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary text-xl">account_tree</span>
+</div>
+<div>
+<h1 class="text-cyan-400 font-bold leading-tight">Cyber Slate</h1>
+<p class="text-xs text-neutral-500">Tech Operations</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-cyan-500/10 text-cyan-400 border-r-2 border-cyan-400 duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span>Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">engineering</span>
+<span>Engineers</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Resources</span>
+</a>
+</nav>
+<div class="px-6 mt-4">
+<button class="w-full py-2.5 bg-primary text-on-primary font-bold rounded-xl active:scale-95 transition-all shadow-[0_0_20px_rgba(105,218,255,0.2)]">
+                    New Project
+                </button>
+</div>
+<div class="mt-auto px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">help</span>
+<span>Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="md:ml-64 min-h-screen">
+<!-- TopAppBar Anchor -->
+<header class="fixed top-0 right-0 left-0 md:left-64 z-40 bg-neutral-950/80 backdrop-blur-xl shadow-[0_0_15px_rgba(0,209,255,0.1)] h-16 px-6 flex justify-between items-center font-['Space_Grotesk'] tracking-tight">
+<div class="flex items-center gap-4">
+<h2 class="text-2xl font-bold tracking-tighter text-cyan-400">TECH COE</h2>
+<div class="hidden sm:flex ml-8 relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 text-sm">search</span>
+<input class="bg-neutral-900 border-none rounded-full py-1.5 pl-9 pr-4 text-sm w-64 focus:ring-1 focus:ring-cyan-400 transition-all" placeholder="Global search..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-neutral-400 hover:text-cyan-300 transition-colors active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-neutral-400 hover:text-cyan-300 transition-colors active:scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-cyan-400/30">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="portrait of a professional male software engineer with short hair in a modern tech workspace studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMYNJqdV8pGEqwl5Es3OUfh9BJWLjWUphriSLTv5GT0_62hE_ejIt6wHNBuFZfgjmve13FRCib254lzjwN3lDMzm1jSPwMzI-Toy1tVwmjbu7y6JyJuz_-31GwR8SFXotx2U8ltb2zseOeQvah8Tn8nPutcqsgtFqWOMVR7S35DJsmQnmsRLtGGPM08BrLWq05yYld0JjvLWNl6N0j9inkZAUCEyXfgGrDMCnKj2G_VS_0nyA2YrTVVfx1TZfeo2ocNohliZqYgyM1"/>
+</div>
+</div>
+</header>
+<!-- Content Area -->
+<div class="pt-24 px-6 pb-12 max-w-7xl mx-auto space-y-8">
+<!-- Hero Header -->
+<section class="flex flex-col md:flex-row justify-between items-start gap-4">
+<div>
+<h1 class="text-4xl md:text-5xl font-headline font-bold text-on-surface tracking-tighter">Operational <span class="text-primary">Intelligence</span></h1>
+<p class="text-on-surface-variant mt-2 max-w-xl font-body">Real-time oversight of infrastructure deployment, resource allocation, and project lifecycle metrics across the global engineering ecosystem.</p>
+</div>
+<div class="flex gap-3">
+<div class="flex flex-col items-end">
+<span class="text-xs font-label uppercase tracking-widest text-neutral-500">System Status</span>
+<div class="flex items-center gap-2 text-primary">
+<span class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(105,218,255,0.6)]"></span>
+<span class="text-sm font-bold font-headline">ALL SYSTEMS OPTIMAL</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<!-- Summary Card 1 -->
+<div class="md:col-span-1 bg-surface-container rounded-xl p-6 relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-8xl">account_tree</span>
+</div>
+<p class="text-xs font-label text-neutral-500 uppercase tracking-widest mb-1">Active Projects</p>
+<h3 class="text-3xl font-headline font-bold text-on-surface">142</h3>
+<div class="mt-4 flex items-center gap-2 text-primary text-xs">
+<span class="material-symbols-outlined text-xs">trending_up</span>
+<span>12% Increase from Q3</span>
+</div>
+</div>
+<!-- Summary Card 2 -->
+<div class="md:col-span-1 bg-surface-container rounded-xl p-6 relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-8xl">engineering</span>
+</div>
+<p class="text-xs font-label text-neutral-500 uppercase tracking-widest mb-1">Engineers Active</p>
+<h3 class="text-3xl font-headline font-bold text-on-surface">856</h3>
+<div class="mt-4 flex items-center gap-2 text-tertiary text-xs">
+<span class="material-symbols-outlined text-xs">group</span>
+<span>Across 12 global hubs</span>
+</div>
+</div>
+<!-- Project Status Chart Area (placeholder representation) -->
+<div class="md:col-span-2 bg-surface-container-low rounded-xl p-6 flex flex-col justify-between">
+<div class="flex justify-between items-center mb-6">
+<h4 class="font-headline font-bold text-lg">Deployment Velocity</h4>
+<div class="flex gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="w-2 h-2 rounded-full bg-secondary opacity-30"></span>
+<span class="w-2 h-2 rounded-full bg-tertiary opacity-30"></span>
+</div>
+</div>
+<div class="flex items-end gap-1 h-24">
+<div class="flex-1 bg-primary/20 rounded-t h-[40%]"></div>
+<div class="flex-1 bg-primary/40 rounded-t h-[60%]"></div>
+<div class="flex-1 bg-primary/30 rounded-t h-[45%]"></div>
+<div class="flex-1 bg-primary/50 rounded-t h-[75%]"></div>
+<div class="flex-1 bg-primary/80 rounded-t h-[90%] shadow-[0_0_15px_rgba(105,218,255,0.2)]"></div>
+<div class="flex-1 bg-primary rounded-t h-[100%] shadow-[0_0_20px_rgba(105,218,255,0.3)]"></div>
+<div class="flex-1 bg-primary/60 rounded-t h-[65%]"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] text-neutral-500 font-label uppercase">
+<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+</div>
+</div>
+</div>
+<!-- Complex Layout Section -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Recent Updates Feed (2/3 width) -->
+<div class="lg:col-span-2 space-y-6">
+<div class="flex items-center justify-between">
+<h3 class="text-xl font-headline font-bold">System Pulse</h3>
+<button class="text-xs text-primary hover:underline font-label uppercase tracking-widest">View Archives</button>
+</div>
+<div class="space-y-4">
+<!-- Update Item 1 -->
+<div class="bg-surface-container p-5 rounded-xl border-l-4 border-primary/40 group hover:bg-surface-container-high transition-colors">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-primary/10 rounded text-primary">
+<span class="material-symbols-outlined text-sm">cloud_done</span>
+</div>
+<div>
+<h5 class="font-bold text-sm">Mainframe Cluster Alpha Deployed</h5>
+<p class="text-xs text-neutral-500">Tech Ops • Region: US-EAST-1</p>
+</div>
+</div>
+<span class="text-[10px] text-neutral-600 font-mono">14:22 UTC</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Cluster Alpha successfully scaled to 50 nodes. Latency reduced by 140ms across core API endpoints. Monitoring established.</p>
+</div>
+<!-- Update Item 2 -->
+<div class="bg-surface-container p-5 rounded-xl border-l-4 border-secondary/40 group hover:bg-surface-container-high transition-colors">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-secondary/10 rounded text-secondary">
+<span class="material-symbols-outlined text-sm">security</span>
+</div>
+<div>
+<h5 class="font-bold text-sm">Security Protocol V4.2 Engaged</h5>
+<p class="text-xs text-neutral-500">Cyber Security • Global</p>
+</div>
+</div>
+<span class="text-[10px] text-neutral-600 font-mono">11:05 UTC</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Biometric handshake and encrypted tunnel rotation completed for all Tier-1 infrastructure. 0 vulnerabilities detected in post-deploy scan.</p>
+</div>
+<!-- Update Item 3 -->
+<div class="bg-surface-container p-5 rounded-xl border-l-4 border-tertiary/40 group hover:bg-surface-container-high transition-colors">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-tertiary/10 rounded text-tertiary">
+<span class="material-symbols-outlined text-sm">robot_2</span>
+</div>
+<div>
+<h5 class="font-bold text-sm">AI Training Cycle: Complete</h5>
+<p class="text-xs text-neutral-500">Data Science • Engine: Vulcan-7</p>
+</div>
+</div>
+<span class="text-[10px] text-neutral-600 font-mono">08:45 UTC</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Predictive maintenance model achieved 98.4% accuracy on historical outage data sets. Ready for deployment to production environment.</p>
+</div>
+</div>
+</div>
+<!-- Alerts & Side Info (1/3 width) -->
+<div class="space-y-6">
+<h3 class="text-xl font-headline font-bold">Critical Alerts</h3>
+<div class="space-y-4">
+<!-- Alert 1 -->
+<div class="bg-error-container/10 border border-error/20 p-4 rounded-xl">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">warning</span>
+<div>
+<h6 class="text-error font-bold text-sm">Storage Threshold Breach</h6>
+<p class="text-xs text-on-error-container/80 mt-1">S3 Bucket: 'media-assets-archive' at 92% capacity. Auto-scaling failed.</p>
+<button class="mt-3 px-3 py-1 bg-error/20 hover:bg-error/30 text-error text-[10px] font-bold rounded uppercase tracking-wider transition-colors">Resolve Now</button>
+</div>
+</div>
+</div>
+<!-- Info Card -->
+<div class="bg-surface-container-high rounded-xl p-5 border border-neutral-800">
+<h6 class="font-headline font-bold text-sm mb-4">Project Distribution</h6>
+<div class="space-y-3">
+<div>
+<div class="flex justify-between text-xs mb-1">
+<span class="text-neutral-400">Frontend Services</span>
+<span class="text-primary">42%</span>
+</div>
+<div class="w-full bg-neutral-800 h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[42%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1">
+<span class="text-neutral-400">Infrastructure/DevOps</span>
+<span class="text-secondary">31%</span>
+</div>
+<div class="w-full bg-neutral-800 h-1 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[31%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1">
+<span class="text-neutral-400">AI &amp; Analytics</span>
+<span class="text-tertiary">27%</span>
+</div>
+<div class="w-full bg-neutral-800 h-1 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full w-[27%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Feature Ad/Card -->
+<div class="relative rounded-xl overflow-hidden aspect-video group">
+<img alt="Tech hardware background" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="close up of a futuristic high tech computer server room with glowing blue led lights and liquid cooling tubes" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6K5TbwNwwTadSa5KWwmkrIdB_KeAEvGifo-LD_yn151mo0Ese_nsNCvDPYpRjLQfdlutLot65CaVyZkR5O5zfLTIX2CHFxoovI-o0OeN6BLFlygAKlMZF-XBSYMfzE2ADnVVzVwfaSr3HAwPmcL48qikJnLVoZAgWjwxbZ-ZJ1CPb8RODs_qw7g22MkhyGIvwGIvNXglRXSqRVdbgYzaTQ5NLxsFV_Z_44HePViyvXqUi65Vv5hdzc8qjSeqoX04z9yF16qja_qoX"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface to-transparent opacity-90"></div>
+<div class="absolute bottom-4 left-4 right-4">
+<span class="bg-primary/20 text-primary text-[10px] font-bold px-2 py-0.5 rounded uppercase mb-2 inline-block">New Feature</span>
+<h4 class="font-headline font-bold text-on-surface">Neural Engine v2.0</h4>
+<p class="text-xs text-neutral-400">Upgrade documentation available in the COE library.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Mobile Navigation Shell -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 glass-panel h-16 z-50 flex justify-around items-center px-4">
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-[10px] font-label uppercase">Dash</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-neutral-500" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="text-[10px] font-label uppercase">Projects</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-neutral-500" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="text-[10px] font-label uppercase">Metrics</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-neutral-500" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-label uppercase">Config</span>
+</a>
+</nav>
+<!-- Floating Action Button Anchor -->
+<button class="fixed bottom-24 right-6 md:bottom-8 md:right-8 w-14 h-14 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-2xl shadow-[0_0_25px_rgba(105,218,255,0.4)] flex items-center justify-center group active:scale-95 transition-all z-40">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-90 transition-transform">add</span>
+</button>
+</body></html>

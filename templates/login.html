@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | Tech COE Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-body: {{ theme_tokens.font_body }};
+      --font-heading: {{ theme_tokens.font_heading }};
+      --color-primary: {{ theme_tokens.colors.primary }};
+      --color-primary-strong: {{ theme_tokens.colors.primary_strong }};
+      --color-accent: {{ theme_tokens.colors.accent }};
+      --color-bg: {{ theme_tokens.colors.background }};
+      --color-surface: {{ theme_tokens.colors.surface }};
+      --color-text: {{ theme_tokens.colors.text }};
+      --color-muted: {{ theme_tokens.colors.text_muted }};
+      --color-border: {{ theme_tokens.colors.border }};
+      --color-danger: {{ theme_tokens.colors.danger }};
+    }
+    body {
+      font-family: var(--font-body);
+      color: var(--color-text);
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong), var(--color-accent));
+    }
+    h1, h2 { font-family: var(--font-heading); }
+    .material-symbols-outlined { font-size: 20px; vertical-align: middle; }
+
+    .login-card {
+      background: var(--color-surface);
+      box-shadow: 0 24px 60px color-mix(in srgb, var(--color-primary) 35%, transparent);
+    }
+    .login-head {
+      background: linear-gradient(90deg, var(--color-primary), var(--color-primary-strong));
+    }
+    .login-input {
+      border-color: var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+    .login-input:focus {
+      border-color: var(--color-primary-strong);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-strong) 30%, transparent);
+    }
+    .login-btn {
+      background: var(--color-primary);
+    }
+    .login-btn:hover {
+      background: var(--color-primary-strong);
+    }
+    .login-btn:active {
+      background: var(--color-danger);
+    }
+    .muted { color: var(--color-muted); }
+
+    body[data-theme="azure"] {
+      background: #f2f2f2;
+      color: #1b1c1c;
+    }
+    .azure-login-box {
+      background: #fff;
+      padding: 2.25rem;
+      border-radius: 2px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 400px;
+      max-width: 92vw;
+    }
+    .azure-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .azure-input {
+      width: 100%;
+      padding: 10px 0;
+      border: none;
+      border-bottom: 1px solid var(--color-primary-strong);
+      font-size: 16px;
+      outline: none;
+      background: transparent;
+    }
+    .azure-btn {
+      background-color: var(--color-primary-strong);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      float: right;
+    }
+    .azure-error {
+      margin-bottom: 16px;
+      background: #ffefef;
+      border: 1px solid #f5b6b6;
+      color: #9a1f1f;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body data-theme="{{ active_theme }}" class="min-h-screen flex items-center justify-center">
+
+  {% if active_theme == 'azure' %}
+  <div class="azure-login-box">
+    <div class="mb-5">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft Logo" width="100">
+    </div>
+
+    <h1 class="azure-title">Sign in</h1>
+
+    {% if error %}
+    <div class="azure-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login" autocomplete="on">
+      <div class="mb-5">
+        <input
+          type="text"
+          name="email"
+          required
+          autocomplete="username"
+          placeholder="Email, phone, or Skype"
+          class="azure-input"
+        />
+      </div>
+      <div class="mb-6">
+        <input
+          type="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="Password"
+          class="azure-input"
+        />
+      </div>
+      <button type="submit" class="azure-btn">Next</button>
+      <div class="clear-both"></div>
+    </form>
+  </div>
+  {% else %}
+
+  <div class="w-full max-w-md mx-4">
+    <!-- Card -->
+    <div class="login-card rounded-2xl overflow-hidden">
+
+      <!-- Header -->
+      <div class="login-head px-8 py-8 text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/10 mb-4">
+          <span class="material-symbols-outlined text-white" style="font-size:28px">smart_toy</span>
+        </div>
+        <h1 class="text-white text-2xl font-extrabold tracking-tight">{{ bot_name or 'Bomet' }}</h1>
+        <p class="text-white/60 text-sm mt-1">Tech COE Portfolio Console</p>
+      </div>
+
+      <!-- Form -->
+      <div class="px-8 py-8">
+
+        {% if error %}
+        <div class="mb-5 flex items-start gap-3 bg-[#fef2f2] border border-[#fca5a5] rounded-lg px-4 py-3">
+          <span class="material-symbols-outlined text-[#dc2626] text-base mt-0.5">error</span>
+          <span class="text-sm text-[#dc2626] font-medium">{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login" class="space-y-5" autocomplete="on">
+          <div>
+            <label class="block text-xs font-semibold muted mb-1.5 uppercase tracking-wide">
+              Username or Email
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#9ca3af]">mail</span>
+              <input
+                type="text"
+                name="email"
+                required
+                autocomplete="username"
+                placeholder="timothy or you@ogilvy.africa"
+                class="login-input w-full pl-10 pr-4 py-2.5 rounded-lg border text-sm focus:outline-none transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold muted mb-1.5 uppercase tracking-wide">
+              Password
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#9ca3af]">lock</span>
+              <input
+                type="password"
+                name="password"
+                id="passwordInput"
+                required
+                autocomplete="current-password"
+                placeholder="Your password"
+                class="login-input w-full pl-10 pr-10 py-2.5 rounded-lg border text-sm focus:outline-none transition"
+              />
+              <button
+                type="button"
+                id="togglePw"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#9ca3af] transition"
+                style="--tw-text-opacity:1;"
+                tabindex="-1"
+                aria-label="Toggle password visibility"
+              >
+                <span class="material-symbols-outlined text-base" id="togglePwIcon">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="login-btn w-full py-2.5 rounded-lg
+                   text-white text-sm font-semibold transition-colors shadow-sm mt-2"
+          >
+            Sign in
+          </button>
+        </form>
+
+        <p class="mt-5 text-center text-xs text-[#9ca3af]">
+          Engineers: use email + your password.<br>
+          Stakeholders: use assigned username + phone password format 07********.
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <script>
+    const pw = document.getElementById('passwordInput');
+    const btn = document.getElementById('togglePw');
+    const icon = document.getElementById('togglePwIcon');
+    btn.addEventListener('click', () => {
+      const isText = pw.type === 'text';
+      pw.type = isText ? 'password' : 'text';
+      icon.textContent = isText ? 'visibility' : 'visibility_off';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Assistant - Tech COE Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#410002",
+                        "tertiary-container": "#007bb5",
+                        "surface-container-low": "#f4f2ff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "secondary": "#5d5f5f",
+                        "on-tertiary-fixed": "#001e30",
+                        "on-surface": "#000767",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#fbf8ff",
+                        "surface": "#fbf8ff",
+                        "surface-variant": "#e0e0ff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "outline-variant": "#e8bcb7",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#e71421",
+                        "background": "#fbf8ff",
+                        "primary-fixed": "#ffdad6",
+                        "on-surface-variant": "#5e3f3c",
+                        "inverse-on-surface": "#f1efff",
+                        "secondary-fixed": "#e2e2e2",
+                        "inverse-surface": "#1b247f",
+                        "surface-container": "#edecff",
+                        "tertiary-fixed": "#cbe6ff",
+                        "outline": "#936e6a",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-high": "#e6e6ff",
+                        "primary": "#bb0014",
+                        "on-tertiary-container": "#fcfcff",
+                        "secondary-container": "#dcdddd",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#006190",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "surface-tint": "#c00015",
+                        "on-background": "#000767",
+                        "surface-dim": "#d5d7ff",
+                        "on-tertiary-fixed-variant": "#004b71",
+                        "on-secondary-fixed-variant": "#454747",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#8ecdff",
+                        "surface-container-highest": "#e0e0ff",
+                        "on-secondary-container": "#5f6161",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-error": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-headline { font-family: 'Manrope', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#1b247f] flex flex-col h-full border-r-0 shadow-[0px_12px_32px_rgba(27,36,127,0.06)] z-50">
+<div class="px-6 py-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[#1b247f] font-bold">engineering</span>
+</div>
+<div>
+<div class="text-xl font-bold text-white tracking-tight">Tech COE Portal</div>
+<div class="text-xs text-slate-300 opacity-70">Engineering HQ</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 overflow-y-auto no-scrollbar py-4">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium text-sm">Dashboard</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">folder_managed</span>
+<span class="font-medium text-sm">Projects</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">engineering</span>
+<span class="font-medium text-sm">Engineers</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">update</span>
+<span class="font-medium text-sm">Daily Updates</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-medium text-sm">Compliance</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-medium text-sm">Knowledge Base</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 px-6 py-4 hover:bg-white/10 hover:text-white transition-all scale-95 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">mail</span>
+<span class="font-medium text-sm">Emails</span>
+</a>
+<a class="relative text-white font-semibold before:absolute before:left-0 before:w-1 before:h-8 before:bg-[#bb0014] before:rounded-r-full flex items-center gap-3 px-6 py-4 bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="font-medium text-sm">AI Assistant</span>
+</a>
+</nav>
+<div class="px-6 py-6 mt-auto border-t border-white/10">
+<a class="text-slate-300 opacity-70 flex items-center gap-3 py-3 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-medium text-sm">Settings</span>
+</a>
+<a class="text-slate-300 opacity-70 flex items-center gap-3 py-3 hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-medium text-sm">Logout</span>
+</a>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-[#fbf8ff]/80 backdrop-blur-md flex justify-between items-center px-8 h-16 w-full">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-xl pl-10 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="Search systems, documents, or engineering logs..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-on-surface-variant font-medium text-sm">
+<span class="material-symbols-outlined text-xl">calendar_today</span>
+                Jan 24, 2024
+            </div>
+<button class="relative p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<div class="flex items-center gap-3 border-l pl-6 border-outline-variant/20">
+<div class="text-right">
+<div class="text-sm font-bold text-on-surface leading-none">Timothy Nyottah</div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">Chief Engineer</div>
+</div>
+<img alt="Timothy Nyottah" class="w-10 h-10 rounded-full border-2 border-primary/10 shadow-sm" data-alt="professional headshot of a smiling male engineer with short dark hair in a corporate setting with soft daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWx5trVIs197IinXNe83fVGihNKgYjgCieZN8w2nDmWrUCkD_bmIMWoVAIOtTYLUHLlLwIPPtGY6TZO_OlGD6uhkce9ds1Pr3ca00fWlYJQqCYROqF597yeHxYpJH8VPHPNWiCyCiyS2iY8gC9VJD-sW_cjLSF9TR95AppE85l_PeTosYyVFz3sHwChvH3C6CZOuTHVaxtEtHFYzvzhFteT7CF5jSrMWpftDvXnBqWY69a8aTDtjwhb6mZOA2h7Uc8uw7WTvjJlmiB"/>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="ml-64 pt-16 min-h-screen p-8 transition-all">
+<!-- Dashboard Content (Background) -->
+<div class="max-w-7xl mx-auto">
+<div class="mb-8">
+<h1 class="text-3xl font-extrabold text-on-surface tracking-tight mb-2">Engineering Intelligence</h1>
+<p class="text-on-surface-variant font-medium">Monitoring Tech COE performance across all global nodes.</p>
+</div>
+<!-- Bento Grid -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Main Stat Card -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest p-8 rounded-xl shadow-[0px_12px_32px_rgba(27,36,127,0.03)] border border-outline-variant/5">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-widest mb-1">Project Velocity</h3>
+<div class="text-4xl font-black text-[#1b247f]">94.2%</div>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center gap-1 text-primary font-bold text-sm bg-primary-fixed px-3 py-1 rounded-full">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                                +12%
+                            </span>
+</div>
+</div>
+<div class="h-48 w-full bg-surface-container-low rounded-lg relative overflow-hidden flex items-end p-2 gap-2">
+<!-- Abstract Data Visualization -->
+<div class="w-1/12 bg-primary h-[60%] rounded-t-sm opacity-20"></div>
+<div class="w-1/12 bg-primary h-[45%] rounded-t-sm opacity-30"></div>
+<div class="w-1/12 bg-primary h-[80%] rounded-t-sm opacity-40"></div>
+<div class="w-1/12 bg-primary h-[55%] rounded-t-sm opacity-50"></div>
+<div class="w-1/12 bg-primary h-[90%] rounded-t-sm"></div>
+<div class="w-1/12 bg-primary h-[70%] rounded-t-sm opacity-60"></div>
+<div class="w-1/12 bg-primary h-[85%] rounded-t-sm opacity-80"></div>
+<div class="w-1/12 bg-primary h-[40%] rounded-t-sm opacity-20"></div>
+<div class="w-1/12 bg-primary h-[95%] rounded-t-sm"></div>
+<div class="w-1/12 bg-primary h-[75%] rounded-t-sm opacity-50"></div>
+<div class="w-1/12 bg-primary h-[65%] rounded-t-sm opacity-30"></div>
+<div class="w-1/12 bg-primary h-[88%] rounded-t-sm opacity-90"></div>
+</div>
+</div>
+<!-- Secondary Stat -->
+<div class="col-span-12 lg:col-span-4 grid grid-rows-2 gap-6">
+<div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant/10">
+<span class="material-symbols-outlined text-tertiary mb-3 text-3xl">groups</span>
+<div class="text-sm font-bold text-on-surface-variant uppercase tracking-widest">Active Engineers</div>
+<div class="text-2xl font-black text-[#1b247f]">1,240</div>
+</div>
+<div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary mb-3 text-3xl">terminal</span>
+<div class="text-sm font-bold text-on-surface-variant uppercase tracking-widest">Deployments / Day</div>
+<div class="text-2xl font-black text-[#1b247f]">482</div>
+</div>
+</div>
+<!-- Recent Activity Table -->
+<div class="col-span-12 bg-surface-container-lowest rounded-xl shadow-[0px_12px_32px_rgba(27,36,127_0.03)] border border-outline-variant/5 overflow-hidden">
+<div class="px-8 py-6 border-b border-surface-container">
+<h3 class="text-lg font-bold text-on-surface">Recent Deployments</h3>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-8 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Project</th>
+<th class="px-8 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Engineer</th>
+<th class="px-8 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Status</th>
+<th class="px-8 py-4 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Time</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-4 text-sm font-semibold text-on-surface">COE-Gateway-Service</td>
+<td class="px-8 py-4 text-sm text-on-surface-variant">Arjun V.</td>
+<td class="px-8 py-4">
+<span class="px-3 py-1 rounded-full bg-tertiary-container/10 text-tertiary text-[10px] font-bold uppercase">Success</span>
+</td>
+<td class="px-8 py-4 text-sm text-on-surface-variant">2m ago</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-4 text-sm font-semibold text-on-surface">Auth-Vault-v2</td>
+<td class="px-8 py-4 text-sm text-on-surface-variant">Sarah L.</td>
+<td class="px-8 py-4">
+<span class="px-3 py-1 rounded-full bg-primary-container/10 text-primary text-[10px] font-bold uppercase">Pending</span>
+</td>
+<td class="px-8 py-4 text-sm text-on-surface-variant">15m ago</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-8 py-4 text-sm font-semibold text-on-surface">Data-Lake-Sync</td>
+<td class="px-8 py-4 text-sm text-on-surface-variant">Michael R.</td>
+<td class="px-8 py-4">
+<span class="px-3 py-1 rounded-full bg-tertiary-container/10 text-tertiary text-[10px] font-bold uppercase">Success</span>
+</td>
+<td class="px-8 py-4 text-sm text-on-surface-variant">1h ago</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- AI Assistant Floating Button -->
+<button class="fixed bottom-8 right-8 w-16 h-16 bg-gradient-to-br from-primary to-primary-container text-white rounded-full shadow-[0px_12px_32px_rgba(187,0,20,0.3)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-[60] group">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-12 transition-transform">smart_toy</span>
+</button>
+<!-- AI Assistant Drawer Overlay -->
+<div class="fixed inset-y-0 right-0 w-[420px] bg-white shadow-[-12px_0px_32px_rgba(27,36,127,0.15)] z-[70] flex flex-col border-l border-outline-variant/10">
+<!-- Chat Header -->
+<div class="px-6 py-5 bg-[#1b247f] text-white flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center border border-white/20">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<div class="font-bold leading-none mb-1">Tech COE Assistant</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+<span class="text-[10px] text-slate-300 font-semibold uppercase tracking-wider">AI System Online</span>
+</div>
+</div>
+</div>
+<button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Chat Area -->
+<div class="flex-1 overflow-y-auto p-6 bg-surface space-y-6 no-scrollbar">
+<!-- System Greeting -->
+<div class="flex gap-3 max-w-[85%]">
+<div class="w-8 h-8 rounded-lg bg-[#1b247f] flex-shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm">smart_toy</span>
+</div>
+<div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-outline-variant/10">
+<p class="text-sm text-on-surface leading-relaxed">Good morning, Timothy. I've analyzed the overnight deployments. Velocity is up by 12% following the <strong>COE-Gateway</strong> patch.</p>
+<div class="mt-2 text-[10px] font-bold text-on-surface-variant/40">09:12 AM</div>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex flex-row-reverse gap-3 max-w-[85%] ml-auto">
+<div class="w-8 h-8 rounded-lg bg-primary flex-shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm">person</span>
+</div>
+<div class="bg-gradient-to-br from-primary to-primary-container p-4 rounded-2xl rounded-tr-none shadow-sm text-white">
+<p class="text-sm leading-relaxed">Show me the status of the "Auth-Vault-v2" project. Are there any blockers?</p>
+<div class="mt-2 text-[10px] font-bold text-white/50 text-right">09:14 AM</div>
+</div>
+</div>
+<!-- System Response -->
+<div class="flex gap-3 max-w-[85%]">
+<div class="w-8 h-8 rounded-lg bg-[#1b247f] flex-shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm">smart_toy</span>
+</div>
+<div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-outline-variant/10">
+<p class="text-sm text-on-surface leading-relaxed">The <strong>Auth-Vault-v2</strong> project is currently in the deployment pipeline. <span class="text-primary font-semibold">One blocker identified:</span> API documentation sync is lagging behind the main branch by 4 commits.</p>
+<div class="mt-3 flex gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-primary/20 text-[11px] font-bold text-primary hover:bg-primary/5 transition-all">Notify Sarah L.</button>
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-[11px] font-bold text-on-surface-variant hover:bg-surface-container transition-all">View Branch</button>
+</div>
+</div>
+</div>
+<!-- Suggested Actions -->
+<div class="pt-4 space-y-2">
+<div class="text-[10px] font-black text-on-surface-variant/40 uppercase tracking-widest px-1">Suggested for you</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="text-left p-3 rounded-xl bg-surface-container-low border border-outline-variant/5 hover:border-primary/20 transition-all group">
+<div class="text-[11px] font-bold text-on-surface group-hover:text-primary transition-colors">List active engineers</div>
+<div class="text-[10px] text-on-surface-variant">By current throughput</div>
+</button>
+<button class="text-left p-3 rounded-xl bg-surface-container-low border border-outline-variant/5 hover:border-primary/20 transition-all group">
+<div class="text-[11px] font-bold text-on-surface group-hover:text-primary transition-colors">Daily Summary</div>
+<div class="text-[10px] text-on-surface-variant">Last 24 hours logs</div>
+</button>
+</div>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-6 bg-white border-t border-surface-container">
+<div class="relative">
+<textarea class="w-full bg-surface-container-low border-none rounded-2xl p-4 pr-12 text-sm placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all resize-none font-body" placeholder="Ask me anything about your projects, engineers, or deadlines..." rows="2"></textarea>
+<button class="absolute bottom-4 right-4 w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-lg">send</span>
+</button>
+</div>
+<div class="mt-4 flex items-center justify-between text-[10px] text-on-surface-variant/60 font-medium">
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-1 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">attach_file</span>
+                        Attach Log
+                    </button>
+<button class="flex items-center gap-1 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">mic</span>
+                        Voice
+                    </button>
+</div>
+<span>v2.4.0 Engine</span>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block page_title %}Engineers{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="flex items-end justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold">Engineers Directory</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Browse engineers and manage assignments safely.</p>
+    </div>
+    <button id="refreshEngineersBtn" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Refresh</button>
+  </div>
+  <div class="mb-5">
+    <input id="engineerSearch" class="w-full md:w-96 rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-white" placeholder="Search name, role, email" />
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="engineersGrid">
+    <div class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]"><p class="text-sm text-[#5e3f3c]">Loading engineers...</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const gridEl = document.getElementById('engineersGrid');
+const searchEl = document.getElementById('engineerSearch');
+let allEngineers = [];
+function esc(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function renderError(message){
+  gridEl.innerHTML = `<div class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]"><p class="text-sm text-red-700">${esc(message || 'Unable to load engineers right now.')}</p></div>`;
+}
+
+function card(engineer){
+  return `
+  <article class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] border border-transparent hover:border-[#bb0014]/20" data-id="${engineer.id}">
+    <div class="flex justify-between items-start mb-3 gap-2">
+      <button class="text-left flex-1" data-open="${engineer.id}">
+        <span class="font-semibold text-lg block">${esc(engineer.name)}</span>
+        <span class="text-xs font-bold px-2 py-1 rounded-full bg-[#f4f2ff] inline-block mt-1">${Number(engineer.project_count||0)} projects</span>
+      </button>
+      <div class="flex gap-2">
+        <button class="px-2 py-1 text-xs rounded border border-[#e8bcb7]/60" data-edit="${engineer.id}">Edit</button>
+        <button class="px-2 py-1 text-xs rounded bg-red-700 text-white" data-delete="${engineer.id}">Delete</button>
+      </div>
+    </div>
+    <p class="text-sm text-[#5e3f3c]">${esc(engineer.role||'Role not set')}</p>
+    <p class="text-sm text-[#5e3f3c] mt-2 break-all">${esc(engineer.email||'No email')}</p>
+  </article>`;
+}
+
+function render(items){
+  if(!items.length){
+    gridEl.innerHTML = '<div class="bg-white rounded-xl p-5 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]"><p class="text-sm text-[#5e3f3c]">No engineers found.</p></div>';
+    return;
+  }
+  gridEl.innerHTML = items.map(card).join('');
+
+  gridEl.querySelectorAll('[data-open]').forEach((el)=>el.addEventListener('click',()=>{
+    window.location.href = `/engineers-page/${el.getAttribute('data-open')}`;
+  }));
+
+  gridEl.querySelectorAll('[data-edit]').forEach((el)=>el.addEventListener('click', async ()=>{
+    const id = Number(el.getAttribute('data-edit'));
+    const item = allEngineers.find((x)=>Number(x.id)===id);
+    if (!item) return;
+    showInputModal([
+      { name: 'name', label: 'Engineer Name', value: item.name || '', required: true },
+      { name: 'email', label: 'Engineer Email', type: 'email', value: item.email || '', required: true },
+      { name: 'role', label: 'Engineer Role', value: item.role || '' },
+      { name: 'phone_number', label: 'Phone Number', value: item.phone_number || '' },
+    ], async (values) => {
+      try {
+        const res = await fetch(`/engineers/${id}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(values)
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to update engineer.');
+        showAlert('Engineer updated successfully.', 'success', 'Saved');
+        await loadEngineers();
+      } catch (err) {
+        showAlert(err.message || 'Failed to update engineer.', 'error', 'Update Failed');
+      }
+    }, 'Edit Engineer', 'Update engineer details below.');
+  }));
+
+  gridEl.querySelectorAll('[data-delete]').forEach((el)=>el.addEventListener('click', async ()=>{
+    const id = Number(el.getAttribute('data-delete'));
+    const item = allEngineers.find((x)=>Number(x.id)===id);
+    if (!item) return;
+    showConfirm(`Delete ${item.name || 'this engineer'}? This removes assignments and stakeholder links.`, async ()=>{
+      const res = await fetch(`/engineers/${id}`, { method: 'DELETE', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+      const payload = await res.json();
+      if (!res.ok) throw new Error(payload.error || 'Failed to delete engineer.');
+      await loadEngineers();
+    });
+  }));
+}
+
+function applySearch(){
+  const q = (searchEl.value||'').trim().toLowerCase();
+  if(!q){render(allEngineers);return;}
+  render(allEngineers.filter(e=>[e.name,e.role,e.email].some(v=>String(v||'').toLowerCase().includes(q))));
+}
+
+async function loadEngineers(){
+  try {
+    const res = await fetch('/engineers');
+    if(!res.ok) throw new Error(`Failed to load engineers (${res.status})`);
+    const payload = await res.json();
+    allEngineers = Array.isArray(payload.items)?payload.items:[];
+    applySearch();
+  } catch(err) {
+    renderError(err.message);
+  }
+}
+
+searchEl.addEventListener('input', applySearch);
+document.getElementById('refreshEngineersBtn').addEventListener('click', loadEngineers);
+document.addEventListener('DOMContentLoaded', loadEngineers);
+</script>
+{% endblock %}

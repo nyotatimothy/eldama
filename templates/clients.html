@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block page_title %}Clients{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-1 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] h-fit">
+      <h1 class="text-2xl font-extrabold mb-1">Clients</h1>
+      <p class="text-sm text-[#5e3f3c] mb-5">Add or update client profiles used across project records.</p>
+
+      <form id="clientForm" class="space-y-3">
+        <input id="clientId" type="hidden" />
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Name</label>
+          <input id="clientName" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Industry</label>
+          <input id="clientIndustry" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Contact Person</label>
+          <input id="clientContactPerson" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Contact Email</label>
+          <input id="clientContactEmail" type="email" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" id="saveClientBtn" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Save</button>
+          <button type="button" id="resetClientBtn" class="rounded-full px-4 py-2 font-semibold bg-gray-200 text-gray-700">Reset</button>
+        </div>
+      </form>
+
+      <div id="clientMessage" class="mt-4 text-sm"></div>
+    </section>
+
+    <section class="lg:col-span-2 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold">All Clients</h2>
+          <p id="clientsMeta" class="text-sm text-[#5e3f3c] mt-1">Loading client records...</p>
+        </div>
+        <button id="refreshClientsBtn" class="text-sm font-semibold text-[#bb0014]">Refresh</button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 mb-4">
+        <input id="clientSearch" class="rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Search by client name, industry, or contact" />
+      </div>
+
+      <div class="rounded-lg border border-[#e8bcb7]/40 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-[#f4f2ff]">
+            <tr>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Client Name</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Industry</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Contact Person</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Contact Email</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Project Count</th>
+              <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="clientsBody" class="divide-y divide-[#e8bcb7]/40">
+            <tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="6">Loading clients...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const clientsBodyEl = document.getElementById('clientsBody');
+const clientsMetaEl = document.getElementById('clientsMeta');
+const clientSearchEl = document.getElementById('clientSearch');
+const clientFormEl = document.getElementById('clientForm');
+const clientMsgEl = document.getElementById('clientMessage');
+
+let allClients = [];
+
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function industryBadge(v) {
+  const value = String(v || '').trim();
+  if (!value) return '<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-gray-200 text-gray-700">N/A</span>';
+  return `<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#000767] text-white">${esc(value)}</span>`;
+}
+
+function projectCountBadge(v) {
+  const count = Number(v || 0);
+  return `<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold bg-[#bb0014] text-white">${count}</span>`;
+}
+
+function setMsg(text, ok=false){
+  clientMsgEl.textContent = text || '';
+  clientMsgEl.className = ok ? 'mt-4 text-sm text-green-700' : 'mt-4 text-sm text-red-700';
+}
+
+function resetForm() {
+  clientFormEl.reset();
+  document.getElementById('clientId').value = '';
+  document.getElementById('saveClientBtn').textContent = 'Save';
+  setMsg('');
+}
+
+function fillForm(item) {
+  document.getElementById('clientId').value = item.id || '';
+  document.getElementById('clientName').value = item.name || '';
+  document.getElementById('clientIndustry').value = item.industry || '';
+  document.getElementById('clientContactPerson').value = item.contact_person || '';
+  document.getElementById('clientContactEmail').value = item.contact_email || '';
+  document.getElementById('saveClientBtn').textContent = 'Update';
+}
+
+function filteredClients() {
+  const q = String(clientSearchEl.value || '').trim().toLowerCase();
+  if (!q) return allClients;
+  return allClients.filter((item) => {
+    const hay = [item.name, item.industry, item.contact_person, item.contact_email].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderTable() {
+  const items = filteredClients();
+  clientsMetaEl.textContent = `${items.length} shown of ${allClients.length} total clients`;
+
+  if (!items.length) {
+    clientsBodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="6">No clients match your search.</td></tr>';
+    return;
+  }
+
+  clientsBodyEl.innerHTML = items.map((item) => `
+    <tr>
+      <td class="px-4 py-3 text-sm font-medium"><a class="text-[#bb0014] hover:underline" href="/clients-page/${item.id}">${esc(item.name)}</a></td>
+      <td class="px-4 py-3 text-sm">${industryBadge(item.industry)}</td>
+      <td class="px-4 py-3 text-sm">${esc(item.contact_person || '-')}</td>
+      <td class="px-4 py-3 text-sm">${esc(item.contact_email || '-')}</td>
+      <td class="px-4 py-3 text-sm">${projectCountBadge(item.project_count)}</td>
+      <td class="px-4 py-3 text-sm">
+        <div class="flex gap-2">
+          <button class="border border-[#e8bcb7] text-[#5e3f3c] rounded-full px-3 py-1 text-xs font-semibold" data-edit="${item.id}">Edit</button>
+          <button class="border border-red-200 text-red-700 rounded-full px-3 py-1 text-xs font-semibold" data-delete="${item.id}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  clientsBodyEl.querySelectorAll('[data-edit]').forEach((el) => el.addEventListener('click', () => {
+    const id = Number(el.getAttribute('data-edit'));
+    const item = allClients.find((x) => Number(x.id) === id);
+    if (!item) return;
+    fillForm(item);
+    setMsg('Editing selected client.', true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+
+  clientsBodyEl.querySelectorAll('[data-delete]').forEach((el) => el.addEventListener('click', () => {
+    const id = Number(el.getAttribute('data-delete'));
+    const item = allClients.find((x) => Number(x.id) === id);
+    if (!item) return;
+
+    showConfirm(`Delete ${item.name || 'this client'}?`, async () => {
+      const res = await fetch(`/clients/${id}`, { method: 'DELETE' });
+      const payload = await res.json();
+      if (!res.ok) throw new Error(payload.error || 'Failed to delete client.');
+      if (String(document.getElementById('clientId').value || '') === String(id)) resetForm();
+      await loadClients();
+    }, 'Confirm Delete');
+  }));
+}
+
+async function loadClients() {
+  try {
+    const res = await fetch('/clients');
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || `Failed to load clients (${res.status})`);
+    allClients = Array.isArray(payload.items) ? payload.items : [];
+    renderTable();
+  } catch (err) {
+    clientsMetaEl.textContent = 'Error';
+    clientsBodyEl.innerHTML = `<tr><td class="px-4 py-3 text-sm text-red-700" colspan="6">${esc(err.message || 'Unable to load clients right now.')}</td></tr>`;
+  }
+}
+
+clientFormEl.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setMsg('Saving...');
+
+  const clientId = document.getElementById('clientId').value;
+  const body = {
+    name: document.getElementById('clientName').value.trim(),
+    industry: document.getElementById('clientIndustry').value.trim(),
+    contact_person: document.getElementById('clientContactPerson').value.trim(),
+    contact_email: document.getElementById('clientContactEmail').value.trim(),
+  };
+
+  try {
+    const res = await fetch(clientId ? `/clients/${clientId}` : '/clients', {
+      method: clientId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Failed to save client.');
+    setMsg(clientId ? 'Client updated successfully.' : 'Client created successfully.', true);
+    resetForm();
+    await loadClients();
+  } catch (err) {
+    setMsg(err.message || 'Failed to save client.');
+  }
+});
+
+clientSearchEl.addEventListener('input', renderTable);
+document.getElementById('resetClientBtn').addEventListener('click', resetForm);
+document.getElementById('refreshClientsBtn').addEventListener('click', loadClients);
+document.addEventListener('DOMContentLoaded', loadClients);
+</script>
+{% endblock %}

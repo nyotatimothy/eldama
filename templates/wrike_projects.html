@@ -1,0 +1,647 @@
+{% extends "base.html" %}
+
+{% block page_title %}Wrike Projects{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-extrabold text-[#000767]">Wrike Projects</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Projects under the Wrike folder {{ wrike_folder_name }}</p>
+    </div>
+    <button id="refreshBtn" class="inline-flex items-center gap-2 rounded-lg border border-[#d3d5e8] text-[#000767] px-4 py-2 text-sm font-semibold hover:bg-[#f5f6ff] transition">
+      <span class="material-symbols-outlined text-base">refresh</span>
+      Refresh
+    </button>
+  </div>
+
+  <div class="rounded-xl bg-white border border-[#e8bcb7]/45 p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p id="folderMeta" class="text-sm text-[#5e3f3c]"></p>
+      <div class="flex items-center gap-2">
+        <button id="prevPageBtn" class="rounded-lg border border-[#d3d5e8] px-3 py-1.5 text-sm font-semibold text-[#000767] hover:bg-[#f5f6ff] disabled:opacity-50" disabled>
+          Previous
+        </button>
+        <span id="pageMeta" class="text-sm text-[#5e3f3c]"></span>
+        <button id="nextPageBtn" class="rounded-lg border border-[#d3d5e8] px-3 py-1.5 text-sm font-semibold text-[#000767] hover:bg-[#f5f6ff] disabled:opacity-50" disabled>
+          Next
+        </button>
+      </div>
+    </div>
+
+    <p id="wrikeMsg" class="mt-3 text-sm text-[#5e3f3c]"></p>
+
+    <div class="mt-3 rounded-lg border border-[#e8bcb7]/40 bg-[#fffdfc] p-3">
+      <div class="flex flex-col md:flex-row md:items-center gap-2">
+        <label for="pathTargetInput" class="text-xs font-semibold text-[#5e3f3c]">Open Ancestor Path To Folder ID</label>
+        <div class="flex flex-1 items-center gap-2">
+          <input id="pathTargetInput" type="text" placeholder="Paste Wrike folder API ID (e.g. IEAG...)" class="w-full rounded border border-[#d3d5e8] px-3 py-1.5 text-sm text-[#000767] focus:outline-none focus:ring-2 focus:ring-[#000767]/20" />
+          <button id="openPathBtn" class="rounded-lg border border-[#d3d5e8] px-3 py-1.5 text-sm font-semibold text-[#000767] hover:bg-[#f5f6ff]">Open Path</button>
+        </div>
+      </div>
+      <p id="pathMeta" class="mt-2 text-xs text-[#5e3f3c]"></p>
+    </div>
+
+    <div class="mt-4 overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="text-left text-[#5e3f3c] border-b border-[#e8bcb7]/45">
+            <th class="px-3 py-2 font-semibold">Project</th>
+            <th class="px-3 py-2 font-semibold">Type</th>
+            <th class="px-3 py-2 font-semibold">Status</th>
+            <th class="px-3 py-2 font-semibold">Child Items</th>
+            <th class="px-3 py-2 font-semibold">Owner IDs</th>
+            <th class="px-3 py-2 font-semibold">Wrike ID</th>
+          </tr>
+        </thead>
+        <tbody id="projectsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const bodyEl = document.getElementById('projectsBody');
+const msgEl = document.getElementById('wrikeMsg');
+const folderMetaEl = document.getElementById('folderMeta');
+const pageMetaEl = document.getElementById('pageMeta');
+const prevBtn = document.getElementById('prevPageBtn');
+const nextBtn = document.getElementById('nextPageBtn');
+const refreshBtn = document.getElementById('refreshBtn');
+const pathTargetInput = document.getElementById('pathTargetInput');
+const openPathBtn = document.getElementById('openPathBtn');
+const pathMetaEl = document.getElementById('pathMeta');
+
+let currentPage = 1;
+let rootItems = [];
+const MAX_DEPTH = 4;
+const pageSize = 10;
+const childPageSize = 10;
+const taskPageSize = 10;
+const childrenCache = new Map();
+const taskCache = new Map();
+const expandedChildren = new Map();
+const expandedTasks = new Map();
+const childrenLoading = new Set();
+const taskLoading = new Set();
+const childrenErrors = new Map();
+const taskErrors = new Map();
+
+function esc(v){
+  return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function statusBadgeClass(status){
+  const s = String(status || '').toLowerCase();
+  if (s.includes('active') || s.includes('green')) return 'bg-green-100 text-green-800 border-green-200';
+  if (s.includes('onhold') || s.includes('hold')) return 'bg-amber-100 text-amber-800 border-amber-200';
+  if (s.includes('completed') || s.includes('done')) return 'bg-blue-100 text-blue-800 border-blue-200';
+  if (s.includes('cancel')) return 'bg-red-100 text-red-800 border-red-200';
+  return 'bg-slate-100 text-slate-700 border-slate-200';
+}
+
+function taskStatusBadgeClass(status){
+  const s = String(status || '').toLowerCase();
+  if (s.includes('active')) return 'bg-green-100 text-green-800 border-green-200';
+  if (s.includes('completed')) return 'bg-blue-100 text-blue-800 border-blue-200';
+  if (s.includes('deferred') || s.includes('onhold') || s.includes('hold')) return 'bg-amber-100 text-amber-800 border-amber-200';
+  if (s.includes('cancel')) return 'bg-red-100 text-red-800 border-red-200';
+  return 'bg-slate-100 text-slate-700 border-slate-200';
+}
+
+function childCacheKey(folderId, page){
+  return `${folderId}:${page}`;
+}
+
+function taskCacheKey(folderId, page){
+  return `${folderId}:${page}`;
+}
+
+function clearNestedState(){
+  childrenCache.clear();
+  taskCache.clear();
+  expandedChildren.clear();
+  expandedTasks.clear();
+  childrenLoading.clear();
+  taskLoading.clear();
+  childrenErrors.clear();
+  taskErrors.clear();
+  pathMetaEl.textContent = '';
+}
+
+function findFolderRow(folderId){
+  return Array.from(bodyEl.querySelectorAll('tr[data-folder-row]')).find((row) => row.dataset.folderId === folderId) || null;
+}
+
+function renderPathMeta(pathNodes){
+  if (!pathNodes || !pathNodes.length) {
+    pathMetaEl.textContent = '';
+    return;
+  }
+  const parts = pathNodes.map((node) => `L${node.depth}: ${node.title || node.id}`);
+  pathMetaEl.textContent = `Path: ${parts.join(' > ')}`;
+}
+
+async function fetchChildrenPage(folderId, page){
+  const key = childCacheKey(folderId, page);
+  if (childrenCache.has(key)) return childrenCache.get(key);
+
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(childPageSize),
+  });
+  const res = await fetch(`/wrike/folders/${encodeURIComponent(folderId)}/children?${params.toString()}`);
+  const payload = await res.json();
+  if (!res.ok) throw new Error(payload.error || `Failed to load child folders (${res.status})`);
+  childrenCache.set(key, payload);
+  return payload;
+}
+
+async function fetchAllChildren(folderId){
+  const merged = [];
+  let page = 1;
+  let guard = 0;
+
+  while (guard < 50) {
+    guard += 1;
+    const payload = await fetchChildrenPage(folderId, page);
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    merged.push(...items);
+    const meta = payload.pagination || {};
+    if (!meta.has_next) break;
+    page += 1;
+  }
+
+  return merged;
+}
+
+async function findPathFromNode(node, targetId, depth, lineage){
+  const nodeId = String(node?.id || '');
+  if (!nodeId) return null;
+
+  const nextLineage = [...lineage, { id: nodeId, title: String(node?.title || nodeId), depth }];
+  if (nodeId === targetId) return nextLineage;
+  if (depth >= MAX_DEPTH) return null;
+
+  const children = await fetchAllChildren(nodeId);
+  for (const child of children) {
+    const found = await findPathFromNode(child, targetId, depth + 1, nextLineage);
+    if (found) return found;
+  }
+
+  return null;
+}
+
+async function findPathInCurrentPage(targetId){
+  for (const root of rootItems) {
+    const found = await findPathFromNode(root, targetId, 1, []);
+    if (found) return found;
+  }
+  return null;
+}
+
+async function expandAncestorPath(pathNodes){
+  if (!pathNodes || pathNodes.length < 2) return;
+
+  for (let i = 0; i < pathNodes.length - 1; i += 1) {
+    const node = pathNodes[i];
+    await loadChildren(node.id, 1, node.depth);
+  }
+}
+
+function renderTasksPanel(folderId, payload, errorMessage, isLoading){
+  if (errorMessage) {
+    return `<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">${esc(errorMessage)}</div>`;
+  }
+
+  if (isLoading) {
+    return '<div class="rounded-lg border border-[#e8bcb7]/45 bg-[#fffdfc] p-3 text-sm text-[#5e3f3c]">Loading tasks...</div>';
+  }
+
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  const meta = payload.pagination || {};
+  const page = Number(meta.page || 1);
+  const totalPages = Number(meta.total_pages || 1);
+  const total = Number(meta.total || 0);
+
+  if (!items.length) {
+    return '<div class="rounded-lg border border-[#e8bcb7]/45 bg-[#fffdfc] p-3 text-sm text-[#5e3f3c]">No tasks found in this folder.</div>';
+  }
+
+  const rows = items.map((task) => {
+    const title = task.permalink
+      ? `<a href="${esc(task.permalink)}" target="_blank" rel="noopener noreferrer" class="text-[#000767] hover:text-[#bb0014] font-semibold hover:underline">${esc(task.title)}</a>`
+      : `<span class="text-[#000767] font-semibold">${esc(task.title)}</span>`;
+    const status = task.status || '-';
+    return `
+      <tr class="border-b border-[#e8bcb7]/25 align-top">
+        <td class="px-2 py-1.5">${title}</td>
+        <td class="px-2 py-1.5"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${taskStatusBadgeClass(status)}">${esc(status)}</span></td>
+        <td class="px-2 py-1.5 text-[#5e3f3c]">${esc(task.assignee_ids || '-')}</td>
+        <td class="px-2 py-1.5 text-[#5e3f3c]">${esc(task.due_date || '-')}</td>
+        <td class="px-2 py-1.5 text-[#5e3f3c]">${esc(task.importance || '-')}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div class="rounded-lg border border-[#e8bcb7]/45 bg-[#fffdfc] p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <p class="text-xs text-[#5e3f3c]">Tasks in selected folder</p>
+        <div class="flex items-center gap-2">
+          <button data-task-nav="prev" data-folder-id="${esc(folderId)}" class="rounded border border-[#d3d5e8] px-2 py-1 text-xs font-semibold text-[#000767] hover:bg-[#f5f6ff] disabled:opacity-50" ${meta.has_prev ? '' : 'disabled'}>Previous</button>
+          <span class="text-xs text-[#5e3f3c]">Page ${page} of ${totalPages} (${total} total)</span>
+          <button data-task-nav="next" data-folder-id="${esc(folderId)}" class="rounded border border-[#d3d5e8] px-2 py-1 text-xs font-semibold text-[#000767] hover:bg-[#f5f6ff] disabled:opacity-50" ${meta.has_next ? '' : 'disabled'}>Next</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-xs">
+          <thead>
+            <tr class="text-left text-[#5e3f3c] border-b border-[#e8bcb7]/35">
+              <th class="px-2 py-1.5 font-semibold">Task</th>
+              <th class="px-2 py-1.5 font-semibold">Status</th>
+              <th class="px-2 py-1.5 font-semibold">Assignee IDs</th>
+              <th class="px-2 py-1.5 font-semibold">Due</th>
+              <th class="px-2 py-1.5 font-semibold">Priority</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderChildrenStatusRow(folderId, depth){
+  const currentPage = Number(expandedChildren.get(folderId) || 1);
+  const cacheKey = childCacheKey(folderId, currentPage);
+  const payload = childrenCache.get(cacheKey) || { items: [], pagination: {} };
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  const meta = payload.pagination || {};
+
+  if (childrenErrors.has(folderId)) {
+    return `
+      <tr class="border-b border-red-100 bg-red-50/60">
+        <td colspan="6" class="px-3 py-2 text-sm text-red-700" style="padding-left:${12 + depth * 24}px;">${esc(childrenErrors.get(folderId) || 'Unable to load child folders.')}</td>
+      </tr>
+    `;
+  }
+
+  if (childrenLoading.has(folderId)) {
+    return `
+      <tr class="border-b border-[#e8bcb7]/20 bg-[#fffdfc]">
+        <td colspan="6" class="px-3 py-2 text-sm text-[#5e3f3c]" style="padding-left:${12 + depth * 24}px;">Loading child folders...</td>
+      </tr>
+    `;
+  }
+
+  if (!items.length) {
+    return `
+      <tr class="border-b border-[#e8bcb7]/20 bg-[#fffdfc]">
+        <td colspan="6" class="px-3 py-2 text-sm text-[#5e3f3c]" style="padding-left:${12 + depth * 24}px;">No child folders found.</td>
+      </tr>
+    `;
+  }
+
+  if (Number(meta.total_pages || 1) <= 1) {
+    return;
+  }
+
+  return `
+    <tr class="border-b border-[#e8bcb7]/20 bg-[#fffdfc]">
+      <td colspan="6" class="px-3 py-2" style="padding-left:${12 + depth * 24}px;">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5e3f3c]">
+          <span>Child folders page ${meta.page || 1} of ${meta.total_pages || 1} (${meta.total || 0} total)</span>
+          <div class="flex items-center gap-2">
+            <button data-children-nav="prev" data-folder-id="${esc(folderId)}" class="rounded border border-[#d3d5e8] px-2 py-1 text-xs font-semibold text-[#000767] hover:bg-[#f5f6ff] disabled:opacity-50" ${meta.has_prev ? '' : 'disabled'}>Previous</button>
+            <button data-children-nav="next" data-folder-id="${esc(folderId)}" class="rounded border border-[#d3d5e8] px-2 py-1 text-xs font-semibold text-[#000767] hover:bg-[#f5f6ff] disabled:opacity-50" ${meta.has_next ? '' : 'disabled'}>Next</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function renderTaskRow(folderId, depth){
+  const currentPage = Number(expandedTasks.get(folderId) || 1);
+  const payload = taskCache.get(taskCacheKey(folderId, currentPage)) || { items: [], pagination: {} };
+  const html = renderTasksPanel(
+    folderId,
+    payload,
+    taskErrors.get(folderId),
+    taskLoading.has(folderId),
+  );
+
+  return `
+    <tr data-task-row="1" data-folder-id="${esc(folderId)}" class="border-b border-[#e8bcb7]/20 bg-[#fffdfc]">
+      <td colspan="6" class="px-3 py-2" style="padding-left:${12 + depth * 24}px;">${html}</td>
+    </tr>
+  `;
+}
+
+function renderNodeRows(items, depth){
+  const fragments = [];
+
+  items.forEach((row) => {
+    const status = row.status || '-';
+    const folderId = String(row.id || '');
+    const typeLabel = row.is_project ? 'Project' : 'Folder';
+    const childrenOpen = expandedChildren.has(folderId);
+    const tasksOpen = expandedTasks.has(folderId);
+    const indent = (depth - 1) * 24;
+    const childButton = depth === 1
+      ? ''
+      : depth < MAX_DEPTH
+        ? `<button data-children-toggle="1" data-folder-id="${esc(folderId)}" data-depth="${depth}" class="inline-flex items-center gap-1 rounded border border-[#d3d5e8] px-2 py-1 text-xs font-semibold text-[#000767] hover:bg-[#f5f6ff]">${childrenOpen ? 'Hide Children' : 'Show Children'}</button>`
+        : `<span class="inline-flex items-center rounded border border-[#eaded8] bg-[#faf5f2] px-2 py-1 text-xs font-semibold text-[#8a645c]">Max depth reached</span>`;
+    const taskButton = `<button data-task-toggle="1" data-folder-id="${esc(folderId)}" class="inline-flex items-center gap-1 rounded border border-[#d3d5e8] px-2 py-1 text-xs font-semibold text-[#000767] hover:bg-[#f5f6ff]">${tasksOpen ? 'Hide Tasks' : 'View Tasks'}</button>`;
+    const title = `
+      <div class="flex flex-wrap items-center gap-2" style="padding-left:${indent}px;">
+        <span class="text-[#8a645c] text-xs font-semibold">L${depth}</span>
+        <span class="text-[#000767] font-semibold">${esc(row.title || '(untitled)')}</span>
+        ${row.permalink ? `<a href="${esc(row.permalink)}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#5e3f3c] hover:text-[#bb0014] underline">Open in Wrike</a>` : ''}
+        ${childButton}
+        ${taskButton}
+      </div>
+    `;
+
+    fragments.push(`
+      <tr data-folder-row="1" data-folder-id="${esc(folderId)}" data-depth="${depth}" class="border-b border-[#e8bcb7]/30 align-top ${depth > 1 ? 'bg-[#fffdfc]' : ''}">
+        <td class="px-3 py-2">${title}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(typeLabel)}</td>
+        <td class="px-3 py-2">
+          <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(status)}">${esc(status)}</span>
+        </td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(row.child_count)}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(row.owner_ids || '-')}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(row.id || '-')}</td>
+      </tr>
+    `);
+
+    if (childrenOpen) {
+      const currentChildrenPage = Number(expandedChildren.get(folderId) || 1);
+      const cacheKey = childCacheKey(folderId, currentChildrenPage);
+      const childPayload = childrenCache.get(cacheKey) || { items: [], pagination: {} };
+      const childItems = Array.isArray(childPayload.items) ? childPayload.items : [];
+      console.log(`[childrenOpen] folderId=${folderId}, cacheKey=${cacheKey}, inCache=${childrenCache.has(cacheKey)}, items=${childItems.length}, loading=${childrenLoading.has(folderId)}, error=${childrenErrors.has(folderId)}`);
+      if (!childrenLoading.has(folderId) && !childrenErrors.has(folderId) && childItems.length) {
+        fragments.push(...renderNodeRows(childItems, depth + 1));
+      }
+      const childrenStatusRow = renderChildrenStatusRow(folderId, depth);
+      console.log(`[childrenOpen] statusRow generated: ${childrenStatusRow ? 'YES' : 'NO/UNDEFINED'}`);
+      if (childrenStatusRow) fragments.push(childrenStatusRow);
+    }
+
+    if (tasksOpen) {
+      fragments.push(renderTaskRow(folderId, depth));
+    }
+  });
+
+  return fragments;
+}
+
+function renderRows(){
+  if(!rootItems.length){
+    bodyEl.innerHTML = '<tr><td colspan="6" class="px-3 py-4 text-sm text-[#5e3f3c]">No projects found in this folder.</td></tr>';
+    return;
+  }
+
+  console.log(`[renderRows] Rendering ${rootItems.length} root items`);
+  bodyEl.innerHTML = renderNodeRows(rootItems, 1).join('');
+}
+
+async function loadChildren(folderId, page, depth){
+  const safeDepth = Number(depth || 1);
+  if (safeDepth >= MAX_DEPTH) {
+    childrenErrors.set(folderId, `Maximum depth reached. Level ${MAX_DEPTH} is the deepest visible level.`);
+    expandedChildren.set(folderId, page);
+    renderRows();
+    return;
+  }
+
+  const key = childCacheKey(folderId, page);
+  expandedChildren.set(folderId, page);
+  childrenErrors.delete(folderId);
+
+  if (childrenCache.has(key)) {
+    console.log(`[loadChildren] Cache hit for ${folderId}:${page}`);
+    renderRows();
+    return;
+  }
+
+  childrenLoading.add(folderId);
+  console.log(`[loadChildren] Starting fetch for ${folderId} at page ${page}, depth ${depth}`);
+  renderRows();
+
+  try {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(childPageSize),
+    });
+    const res = await fetch(`/wrike/folders/${encodeURIComponent(folderId)}/children?${params.toString()}`);
+    console.log(`[loadChildren] Response status: ${res.status}`);
+    const payload = await res.json();
+    console.log(`[loadChildren] Payload items count: ${Array.isArray(payload.items) ? payload.items.length : 'N/A'}`);
+    if (!res.ok) throw new Error(payload.error || `Failed to load child folders (${res.status})`);
+    childrenCache.set(key, payload);
+    expandedChildren.set(folderId, Number(payload.pagination?.page || page));
+    console.log(`[loadChildren] Cache set for ${key}, stored ${payload.items ? payload.items.length : 0} items`);
+  } catch (err) {
+    console.error(`[loadChildren] Error for ${folderId}: ${err.message}`);
+    childrenErrors.set(folderId, err.message || 'Child folder load failed.');
+  } finally {
+    childrenLoading.delete(folderId);
+    renderRows();
+  }
+}
+
+async function loadTasks(folderId, page){
+  const key = taskCacheKey(folderId, page);
+  expandedTasks.set(folderId, page);
+  taskErrors.delete(folderId);
+
+  if (taskCache.has(key)) {
+    renderRows();
+    return;
+  }
+
+  taskLoading.add(folderId);
+  renderRows();
+
+  try {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(taskPageSize),
+    });
+    const res = await fetch(`/wrike/folders/${encodeURIComponent(folderId)}/tasks?${params.toString()}`);
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || `Failed to load tasks (${res.status})`);
+    taskCache.set(key, payload);
+    expandedTasks.set(folderId, Number(payload.pagination?.page || page));
+  } catch (err) {
+    taskErrors.set(folderId, err.message || 'Task load failed.');
+  } finally {
+    taskLoading.delete(folderId);
+    renderRows();
+  }
+}
+
+function updatePagination(meta){
+  const page = Number(meta.page || 1);
+  const totalPages = Number(meta.total_pages || 1);
+  const total = Number(meta.total || 0);
+  pageMetaEl.textContent = `Page ${page} of ${totalPages} (${total} total)`;
+  prevBtn.disabled = !meta.has_prev;
+  nextBtn.disabled = !meta.has_next;
+}
+
+async function loadPage(page, preserveNestedState){
+  const shouldPreserve = Boolean(preserveNestedState);
+  if (!shouldPreserve) clearNestedState();
+  msgEl.textContent = 'Loading Wrike projects...';
+  try {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+      folder_name: {{ wrike_folder_name|tojson }}
+    });
+    const res = await fetch(`/wrike/projects?${params.toString()}`);
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || `Failed to load Wrike projects (${res.status})`);
+
+    currentPage = Number(payload.pagination?.page || page);
+    rootItems = Array.isArray(payload.items) ? payload.items : [];
+    renderRows();
+    updatePagination(payload.pagination || {});
+    const folderTitle = (payload.folder && payload.folder.title) ? payload.folder.title : {{ wrike_folder_name|tojson }};
+    const folderId = (payload.folder && payload.folder.id) ? payload.folder.id : '-';
+    folderMetaEl.textContent = `Folder: ${folderTitle} (ID: ${folderId})`;
+    msgEl.textContent = 'Wrike hierarchy loaded. Expand children to browse Levels 2 to 4.';
+  } catch (err) {
+    rootItems = [];
+    renderRows();
+    pageMetaEl.textContent = 'Page -';
+    folderMetaEl.textContent = '';
+    msgEl.textContent = err.message || 'Unable to load Wrike projects.';
+  }
+}
+
+prevBtn.addEventListener('click', () => {
+  if (currentPage > 1) loadPage(currentPage - 1, false);
+});
+
+nextBtn.addEventListener('click', () => {
+  loadPage(currentPage + 1, false);
+});
+
+refreshBtn.addEventListener('click', () => {
+  loadPage(currentPage, true);
+});
+
+openPathBtn.addEventListener('click', async () => {
+  const targetId = String(pathTargetInput.value || '').trim();
+  if (!targetId) {
+    pathMetaEl.textContent = 'Enter a Wrike folder API ID first.';
+    return;
+  }
+
+  openPathBtn.disabled = true;
+  const oldText = openPathBtn.textContent;
+  openPathBtn.textContent = 'Opening...';
+  msgEl.textContent = 'Searching and expanding ancestor path...';
+
+  try {
+    const pathNodes = await findPathInCurrentPage(targetId);
+    if (!pathNodes) {
+      pathMetaEl.textContent = `No path found to ${targetId} within current page roots and depth limit (${MAX_DEPTH}).`;
+      msgEl.textContent = 'Path not found in currently loaded root page.';
+      return;
+    }
+
+    await expandAncestorPath(pathNodes);
+    renderPathMeta(pathNodes);
+    renderRows();
+
+    const row = findFolderRow(targetId);
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    msgEl.textContent = `Opened ancestor path to ${targetId}.`;
+  } catch (err) {
+    pathMetaEl.textContent = err.message || 'Failed to open ancestor path.';
+    msgEl.textContent = 'Path open failed.';
+  } finally {
+    openPathBtn.disabled = false;
+    openPathBtn.textContent = oldText;
+  }
+});
+
+bodyEl.addEventListener('click', (event) => {
+  console.log(`[click] Event on`, event.target, event.target?.dataset);
+  const childrenToggleBtn = event.target.closest('button[data-children-toggle]');
+  if (childrenToggleBtn) {
+    const folderId = String(childrenToggleBtn.dataset.folderId || '');
+    const depth = Number(childrenToggleBtn.dataset.depth || 1);
+    if (!folderId) return;
+
+    if (expandedChildren.has(folderId)) {
+      expandedChildren.delete(folderId);
+      childrenErrors.delete(folderId);
+      renderRows();
+      return;
+    }
+
+    const currentChildrenPage = Number(expandedChildren.get(folderId) || 1);
+    loadChildren(folderId, currentChildrenPage, depth);
+    return;
+  }
+
+  const taskToggleBtn = event.target.closest('button[data-task-toggle]');
+  if (taskToggleBtn) {
+    const folderId = String(taskToggleBtn.dataset.folderId || '');
+    if (!folderId) return;
+    if (expandedTasks.has(folderId)) {
+      expandedTasks.delete(folderId);
+      taskErrors.delete(folderId);
+      renderRows();
+      return;
+    }
+
+    const currentTaskPage = Number(expandedTasks.get(folderId) || 1);
+    loadTasks(folderId, currentTaskPage);
+    return;
+  }
+
+  const childrenNavBtn = event.target.closest('button[data-children-nav]');
+  if (childrenNavBtn) {
+    const folderId = String(childrenNavBtn.dataset.folderId || '');
+    if (!folderId) return;
+    const folderRow = findFolderRow(folderId);
+    const depth = Number(folderRow?.dataset.depth || 1);
+    const direction = String(childrenNavBtn.dataset.childrenNav || '');
+    const currentChildrenPage = Number(expandedChildren.get(folderId) || 1);
+    const targetPage = direction === 'prev' ? Math.max(1, currentChildrenPage - 1) : currentChildrenPage + 1;
+    loadChildren(folderId, targetPage, depth);
+    return;
+  }
+
+  const taskNavBtn = event.target.closest('button[data-task-nav]');
+  if (taskNavBtn) {
+    const folderId = String(taskNavBtn.dataset.folderId || '');
+    if (!folderId) return;
+    const direction = String(taskNavBtn.dataset.taskNav || '');
+    const currentTaskPage = Number(expandedTasks.get(folderId) || 1);
+    const targetPage = direction === 'prev' ? Math.max(1, currentTaskPage - 1) : currentTaskPage + 1;
+    loadTasks(folderId, targetPage);
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  msgEl.textContent = 'Expand child folders inline, then open tasks at any level.';
+  loadPage(1, false);
+});
+</script>
+{% endblock %}

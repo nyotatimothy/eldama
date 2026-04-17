@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto py-6 space-y-6">
+  <div class="bg-white rounded-xl p-6 border border-[var(--line)]/50 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+    <h1 class="text-2xl font-extrabold text-[var(--ink)]">App Settings</h1>
+    <p class="text-sm text-[var(--muted)] mt-1">Manage global visual preferences applied for all users.</p>
+  </div>
+
+  <div class="bg-white rounded-xl p-6 border border-[var(--line)]/50 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+    <div class="flex items-center justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-lg font-bold text-[var(--ink)]">Theme</h2>
+        <p class="text-sm text-[var(--muted)]">Select one global theme for the full application.</p>
+      </div>
+      <div id="themeMsg" class="text-sm"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for t in available_themes %}
+      <article class="rounded-xl border p-4 relative {% if active_theme == t.key %}border-[var(--color-primary)] bg-[var(--color-surface-soft)]{% else %}border-[var(--line)]/55 bg-white{% endif %}">
+        {% if active_theme == t.key %}
+        <div class="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold bg-[var(--color-primary)] text-white">
+          <span class="material-symbols-outlined" style="font-size:16px">check_circle</span>
+          Active
+        </div>
+        {% endif %}
+
+        <h3 class="text-base font-bold text-[var(--ink)]">{{ t.name }}</h3>
+        <p class="text-xs text-[var(--muted)] mt-1 mb-3">Key palette preview</p>
+
+        <div class="grid grid-cols-5 gap-2 mb-4">
+          <div class="rounded-lg h-8 border border-[var(--line)]/45" style="background: {{ t.colors.primary }}" title="Primary"></div>
+          <div class="rounded-lg h-8 border border-[var(--line)]/45" style="background: {{ t.colors.primary_strong }}" title="Primary Strong"></div>
+          <div class="rounded-lg h-8 border border-[var(--line)]/45" style="background: {{ t.colors.accent }}" title="Accent"></div>
+          <div class="rounded-lg h-8 border border-[var(--line)]/45" style="background: {{ t.colors.background }}" title="Background"></div>
+          <div class="rounded-lg h-8 border border-[var(--line)]/45" style="background: {{ t.colors.border }}" title="Border"></div>
+        </div>
+
+        <button type="button" data-theme="{{ t.key }}" class="theme-select-btn rounded-lg px-4 py-2 text-sm font-semibold {% if active_theme == t.key %}bg-gray-300 text-gray-700 cursor-not-allowed{% else %}bg-[var(--color-primary)] text-white{% endif %}" {% if active_theme == t.key %}disabled{% endif %}>
+          {% if active_theme == t.key %}Selected{% else %}Select{% endif %}
+        </button>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const msg = document.getElementById('themeMsg');
+  const buttons = Array.from(document.querySelectorAll('.theme-select-btn'));
+
+  function setMsg(text, ok = false) {
+    msg.textContent = text || '';
+    msg.className = ok ? 'text-sm text-green-700' : 'text-sm text-red-700';
+  }
+
+  async function selectTheme(themeName, btn) {
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Applying...';
+    btn.classList.add('opacity-70', 'cursor-not-allowed');
+
+    try {
+      const resp = await fetch('/admin/settings/theme', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme: themeName }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to update theme');
+      setMsg('Theme updated. Reloading...', true);
+      window.location.reload();
+    } catch (err) {
+      setMsg(err.message || 'Failed to update theme');
+      btn.disabled = false;
+      btn.textContent = oldText;
+      btn.classList.remove('opacity-70', 'cursor-not-allowed');
+    }
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const themeName = btn.dataset.theme;
+      if (!themeName) return;
+      selectTheme(themeName, btn);
+    });
+  });
+})();
+</script>
+{% endblock %}

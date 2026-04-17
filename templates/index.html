@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ bot_name }} Web Console</title>
+    <style>
+      :root {
+        --bg: #f5f1ea;
+        --bg-accent: #f0e7d8;
+        --panel: #fffdf8;
+        --text: #1f1a14;
+        --muted: #6d5d4f;
+        --brand: #b15a2b;
+        --brand-2: #245f5a;
+        --border: #dccdb7;
+        --success: #245f5a;
+        --error: #b33030;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% 10%, #f7f0e4 0%, transparent 45%),
+          radial-gradient(circle at 90% 90%, #e9f3ef 0%, transparent 45%),
+          linear-gradient(120deg, var(--bg), var(--bg-accent));
+        min-height: 100vh;
+      }
+
+      .shell {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      /* ── Hero ── */
+      .hero {
+        background: linear-gradient(130deg, #fff7ea, #f5fffb);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px 26px;
+        box-shadow: 0 8px 24px rgba(28, 22, 17, 0.08);
+        opacity: 0;
+        animation: rise-in 400ms ease forwards;
+      }
+
+      .hero h1 { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+      .hero p  { margin: 0; color: var(--muted); }
+
+      /* ── Nav tabs ── */
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin: 16px 0 0;
+      }
+
+      .tab {
+        padding: 8px 20px;
+        border-radius: 10px 10px 0 0;
+        border: 1px solid var(--border);
+        border-bottom: none;
+        background: var(--bg-accent);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        color: var(--muted);
+        transition: background 120ms;
+      }
+
+      .tab.active {
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      /* ── Panels ── */
+      .panel {
+        display: none;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 0 16px 16px 16px;
+        padding: 20px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        opacity: 0;
+        animation: rise-in 300ms ease forwards;
+      }
+
+      .panel.active { display: block; }
+
+      /* ── Two-col layout (chat + snapshot) ── */
+      .grid {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 20px;
+      }
+
+      /* ── Chat ── */
+      .chat-log {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        min-height: 300px;
+        max-height: 50vh;
+        overflow-y: auto;
+        background: #fff;
+        padding: 12px;
+      }
+
+      .msg {
+        margin: 8px 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+
+      .msg.user { background: #eaf5f1; border-left: 4px solid var(--brand-2); }
+      .msg.bot  { background: #fff4ec; border-left: 4px solid var(--brand); }
+
+      .chat-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      /* ── Snapshot ── */
+      .snapshot h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--muted); }
+
+      .snap-list {
+        list-style: none;
+        margin: 0 0 16px;
+        padding: 0;
+      }
+
+      .snap-list li {
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+        color: var(--text);
+      }
+
+      .project-link {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        color: var(--text);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-weight: 600;
+      }
+
+      .project-link:hover {
+        background: #fff4ec;
+        border-color: var(--border);
+      }
+
+      .snap-list li:last-child { border-bottom: none; }
+
+      /* ── Content form ── */
+      .compose {
+        display: grid;
+        gap: 14px;
+      }
+
+      .field-group {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field-group label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      input[type="text"],
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font: inherit;
+        background: #fff;
+        color: var(--text);
+        transition: border-color 120ms;
+      }
+
+      input[type="text"]:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--brand-2);
+      }
+
+      textarea.body { min-height: 200px; resize: vertical; }
+
+      .actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+      .notice {
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      .notice.ok    { background: #e5f5f0; color: var(--success); border: 1px solid #b5ddd4; }
+      .notice.fail  { background: #fdeaea; color: var(--error);   border: 1px solid #f5b8b8; }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      /* ── Shared controls ── */
+      button {
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(120deg, var(--brand), #cd7d49);
+        color: #fff;
+        padding: 10px 22px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: var(--bg-accent);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      .meta { margin-top: 8px; font-size: 0.84rem; color: var(--muted); }
+
+      /* ── Animations ── */
+      @keyframes rise-in {
+        from { transform: translateY(8px); opacity: 0; }
+        to   { transform: translateY(0);   opacity: 1; }
+      }
+
+      @media (max-width: 900px) {
+        .grid, .field-row, .chat-row { grid-template-columns: 1fr; }
+        button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <h1>{{ bot_name }} Web Console</h1>
+        <p>Admin dashboard for engineering project management.</p>
+      </header>
+
+      <!-- Nav tabs -->
+      <nav class="tabs">
+        <button class="tab active" onclick="switchTab('chat', this)">Assistant</button>
+        <button class="tab" onclick="switchTab('compose', this)">Post Content</button>
+        <button id="project-tab" class="tab" onclick="switchTab('project', this)">Project Details</button>
+      </nav>
+
+      <!-- ── Chat + Snapshot panel ── -->
+      <section id="panel-chat" class="panel active">
+        <div class="grid">
+          <div>
+            <div id="chat-log" class="chat-log"></div>
+            <div class="chat-row">
+              <textarea id="message" rows="3" placeholder="Ask about blockers, project status, weekly digest..."></textarea>
+              <button id="send-btn" onclick="sendChat()">Send</button>
+            </div>
+            <p class="meta">Try: "Give me a weekly digest" · "Who has blockers?" · "Show Safaricom projects"</p>
+          </div>
+
+          <div class="snapshot">
+            <h3>Projects</h3>
+            <ul id="snap-projects" class="snap-list"></ul>
+            <h3>Recent Updates (7 days)</h3>
+            <ul id="snap-updates" class="snap-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Post Content panel ── -->
+      <section id="panel-compose" class="panel">
+        <form class="compose" onsubmit="submitContent(event)">
+          <div class="field-row">
+            <div class="field-group">
+              <label for="c-title">Title</label>
+              <input id="c-title" type="text" placeholder="e.g. KCB renewal discussion summary" required />
+            </div>
+            <div class="field-group">
+              <label for="c-project">Project</label>
+              <input id="c-project" type="text" list="project-list" placeholder="Type or pick a project" required />
+              <datalist id="project-list"></datalist>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="c-source">Content type</label>
+            <select id="c-source">
+              <option value="admin_note">Admin note</option>
+              <option value="client_email">Client email</option>
+              <option value="client_request">Client request</option>
+              <option value="internal_note">Internal note</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="c-body">Content</label>
+            <textarea id="c-body" class="body" placeholder="Paste an email, write a brief, or type any note..." required></textarea>
+          </div>
+
+          <div id="compose-notice" class="notice"></div>
+
+          <div class="actions">
+            <button type="button" class="secondary" onclick="clearCompose()">Clear</button>
+            <button id="compose-btn" type="submit">Save</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="panel-project" class="panel">
+        <form class="compose" onsubmit="submitProjectDetails(event)">
+          <div class="field-row">
+            <div class="field-group">
+              <label for="p-project">Project</label>
+              <input id="p-project" type="text" list="project-list" placeholder="Pick or type a project" required />
+            </div>
+            <div class="field-group">
+              <label for="p-company">Company</label>
+              <input id="p-company" type="text" placeholder="e.g. Safaricom" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="p-source">Source</label>
+              <select id="p-source">
+                <option value="teams">Teams</option>
+                <option value="email">Email</option>
+                <option value="call">Call</option>
+                <option value="project_tracking">Project tracking</option>
+                <option value="admin_note">Admin note</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="p-lead">Engineering lead</label>
+              <input id="p-lead" type="text" placeholder="Name or email" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="p-engineers">Engineers</label>
+              <input id="p-engineers" type="text" placeholder="Comma separated names or emails" />
+            </div>
+            <div class="field-group">
+              <label for="p-stakeholders">Stakeholders</label>
+              <input id="p-stakeholders" type="text" placeholder="Comma separated names or emails" />
+            </div>
+          </div>
+
+          <p class="hint">Click a project in the Projects list to auto-fill this form.</p>
+
+          <div class="field-group">
+            <label for="p-details">Details</label>
+            <textarea id="p-details" class="body" placeholder="Add meeting notes, requests, risks, or status narrative..." required></textarea>
+          </div>
+
+          <div id="project-notice" class="notice"></div>
+
+          <div class="actions">
+            <button type="button" class="secondary" onclick="clearProjectDetails()">Clear</button>
+            <button id="project-btn" type="submit">Save Project Details</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      // ── Tab switching ──────────────────────────────────────────────────────
+      function switchTab(name, btn) {
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.getElementById("panel-" + name).classList.add("active");
+        btn.classList.add("active");
+      }
+
+      // ── Chat ──────────────────────────────────────────────────────────────
+      const chatLog  = document.getElementById("chat-log");
+      const sendBtn  = document.getElementById("send-btn");
+      const msgInput = document.getElementById("message");
+
+      function addMessage(role, text) {
+        const el = document.createElement("div");
+        el.className = "msg " + role;
+        el.textContent = text;
+        chatLog.appendChild(el);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      async function sendChat() {
+        const message = msgInput.value.trim();
+        if (!message) return;
+        addMessage("user", message);
+        msgInput.value = "";
+        sendBtn.disabled = true;
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message }),
+          });
+          const data = await res.json();
+          addMessage("bot", data.reply || data.error || "No response.");
+        } catch (e) {
+          addMessage("bot", "Request failed: " + e.message);
+        } finally {
+          sendBtn.disabled = false;
+          msgInput.focus();
+        }
+      }
+
+      msgInput.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+      });
+
+      // ── Snapshot ──────────────────────────────────────────────────────────
+      let projectCache = [];
+
+      async function loadSnapshot() {
+        const [pr, ur] = await Promise.all([
+          fetch("/api/projects").then(r => r.json()).catch(() => ({})),
+          fetch("/api/updates?days=7").then(r => r.json()).catch(() => ({})),
+        ]);
+
+        projectCache = pr.items || [];
+
+        renderProjects("snap-projects", projectCache.slice(0, 10),
+          "No projects found.");
+
+        renderList("snap-updates", (ur.items || []).slice(0, 8),
+          u => u.name + ": " + (u.done || "").slice(0, 80),
+          "No recent updates.");
+
+        // Populate project datalist for content composer
+        const dl = document.getElementById("project-list");
+        dl.innerHTML = "";
+        (pr.items || []).forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.name;
+          dl.appendChild(opt);
+        });
+      }
+
+      function renderProjects(id, items, emptyText) {
+        const ul = document.getElementById(id);
+        ul.innerHTML = "";
+        if (!items.length) {
+          const li = document.createElement("li");
+          li.textContent = emptyText;
+          li.style.color = "var(--muted)";
+          ul.appendChild(li);
+          return;
+        }
+
+        items.forEach(item => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "project-link";
+          btn.textContent = item.client + ": " + item.name + " (" + item.status + ")";
+          btn.onclick = () => openProjectDetails(item.name);
+          li.appendChild(btn);
+          ul.appendChild(li);
+        });
+      }
+
+      function renderList(id, items, formatter, emptyText) {
+        const ul = document.getElementById(id);
+        ul.innerHTML = "";
+        if (!items.length) {
+          const li = document.createElement("li");
+          li.textContent = emptyText;
+          li.style.color = "var(--muted)";
+          ul.appendChild(li);
+          return;
+        }
+        items.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = formatter(item);
+          ul.appendChild(li);
+        });
+      }
+
+      // ── Content composer ──────────────────────────────────────────────────
+      const notice     = document.getElementById("compose-notice");
+      const composeBtn = document.getElementById("compose-btn");
+      const projectNotice = document.getElementById("project-notice");
+      const projectBtn = document.getElementById("project-btn");
+
+      async function submitContent(e) {
+        e.preventDefault();
+        const title   = document.getElementById("c-title").value.trim();
+        const project = document.getElementById("c-project").value.trim();
+        const source  = document.getElementById("c-source").value;
+        const content = document.getElementById("c-body").value.trim();
+
+        composeBtn.disabled = true;
+        notice.style.display = "none";
+
+        try {
+          const res = await fetch("/api/content", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, project, source, content }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            showNotice("Saved under \"" + data.project + "\" (" + data.title + ").", "ok");
+            clearCompose();
+          } else {
+            showNotice("Error: " + (data.error || "Unknown error."), "fail");
+          }
+        } catch (err) {
+          showNotice("Request failed: " + err.message, "fail");
+        } finally {
+          composeBtn.disabled = false;
+        }
+      }
+
+      function clearCompose() {
+        document.getElementById("c-title").value   = "";
+        document.getElementById("c-project").value = "";
+        document.getElementById("c-body").value    = "";
+        document.getElementById("c-source").value  = "admin_note";
+        notice.style.display = "none";
+      }
+
+      function showNotice(text, type) {
+        notice.textContent = text;
+        notice.className   = "notice " + type;
+        notice.style.display = "block";
+      }
+
+      // ── Project details form ─────────────────────────────────────────────
+      function parseCsv(value) {
+        return (value || "")
+          .split(",")
+          .map(v => v.trim())
+          .filter(Boolean);
+      }
+
+      function switchToProjectPanel() {
+        const tab = document.getElementById("project-tab");
+        switchTab("project", tab);
+      }
+
+      async function openProjectDetails(projectName) {
+        switchToProjectPanel();
+        document.getElementById("p-project").value = projectName;
+
+        projectNotice.style.display = "none";
+
+        try {
+          const res = await fetch("/api/project-details?project=" + encodeURIComponent(projectName));
+          const data = await res.json();
+          if (!res.ok) {
+            showProjectNotice("Error loading project: " + (data.error || "Unknown error."), "fail");
+            return;
+          }
+
+          const details = data.project || {};
+          document.getElementById("p-company").value = details.company || "";
+          document.getElementById("p-lead").value = details.engineering_lead || "";
+
+          const engineerText = (data.engineers || [])
+            .map(e => e.email || e.name)
+            .filter(Boolean)
+            .join(", ");
+          const stakeholderText = (data.stakeholders || [])
+            .map(s => s.email || s.name)
+            .filter(Boolean)
+            .join(", ");
+
+          document.getElementById("p-engineers").value = engineerText;
+          document.getElementById("p-stakeholders").value = stakeholderText;
+
+          const latestEntry = (data.entries || [])[0];
+          document.getElementById("p-details").value = latestEntry ? (latestEntry.content || "") : "";
+        } catch (err) {
+          showProjectNotice("Request failed: " + err.message, "fail");
+        }
+      }
+
+      async function submitProjectDetails(e) {
+        e.preventDefault();
+
+        const payload = {
+          project: document.getElementById("p-project").value.trim(),
+          company: document.getElementById("p-company").value.trim(),
+          source: document.getElementById("p-source").value,
+          engineering_lead: document.getElementById("p-lead").value.trim(),
+          engineers: parseCsv(document.getElementById("p-engineers").value),
+          stakeholders: parseCsv(document.getElementById("p-stakeholders").value),
+          details: document.getElementById("p-details").value.trim(),
+        };
+
+        projectBtn.disabled = true;
+        projectNotice.style.display = "none";
+
+        try {
+          const res = await fetch("/api/project-details", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            const unresolvedEngineers = (data.result && data.result.unresolved_engineers) || [];
+            const unresolvedStakeholders = (data.result && data.result.unresolved_stakeholders) || [];
+            let msg = "Project details saved for \"" + payload.project + "\".";
+            if (unresolvedEngineers.length || unresolvedStakeholders.length) {
+              msg += " Unresolved engineers: " + (unresolvedEngineers.join(", ") || "none") + ";";
+              msg += " unresolved stakeholders: " + (unresolvedStakeholders.join(", ") || "none") + ".";
+            }
+            showProjectNotice(msg, "ok");
+            loadSnapshot();
+          } else {
+            showProjectNotice("Error: " + (data.error || "Unknown error."), "fail");
+          }
+        } catch (err) {
+          showProjectNotice("Request failed: " + err.message, "fail");
+        } finally {
+          projectBtn.disabled = false;
+        }
+      }
+
+      function clearProjectDetails() {
+        document.getElementById("p-project").value = "";
+        document.getElementById("p-company").value = "";
+        document.getElementById("p-source").value = "teams";
+        document.getElementById("p-lead").value = "";
+        document.getElementById("p-engineers").value = "";
+        document.getElementById("p-stakeholders").value = "";
+        document.getElementById("p-details").value = "";
+        projectNotice.style.display = "none";
+      }
+
+      function showProjectNotice(text, type) {
+        projectNotice.textContent = text;
+        projectNotice.className = "notice " + type;
+        projectNotice.style.display = "block";
+      }
+
+      // ── Init ──────────────────────────────────────────────────────────────
+      addMessage("bot", "Web console ready. Ask about your projects or switch to Post Content to save an email or note.");
+      loadSnapshot();
+    </script>
+  </body>
+</html>

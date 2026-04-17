@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block page_title %}Projects{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="flex items-end justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold">Projects List</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Filter and browse all delivery projects.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="newProjectBtn" class="bg-[#000767] text-white rounded-lg px-4 py-2 text-sm font-semibold">New Project</button>
+      <button id="refreshProjectsBtn" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Refresh</button>
+    </div>
+  </div>
+
+  <div class="app-card p-5 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Client</label>
+      <select id="clientFilter" class="app-input"><option value="">All Clients</option></select>
+    </div>
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Type</label>
+      <select id="typeFilter" class="app-input"><option value="">All Types</option></select>
+    </div>
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Stage</label>
+      <select id="stageFilter" class="app-input"><option value="">All Stages</option></select>
+    </div>
+  </div>
+
+  <div class="app-table-shell">
+    <table class="w-full text-left border-collapse">
+      <thead class="app-table-head border-b border-[#e8bcb7]/30">
+        <tr>
+          <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Project Name</th>
+          <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Client</th>
+          <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Type</th>
+          <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Stage</th>
+          <th class="px-4 py-3 text-xs uppercase tracking-wider text-[#5e3f3c]">Engineering Lead</th>
+        </tr>
+      </thead>
+      <tbody id="projectsTableBody" class="divide-y divide-[#e8bcb7]/30">
+        <tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="5">Loading projects...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="newProjectOverlay" class="fixed inset-0 z-[200] hidden" aria-hidden="true">
+  <div class="absolute inset-0 bg-[#000767]/65" id="newProjectBackdrop"></div>
+  <div class="relative min-h-screen flex items-start justify-center p-4 pt-10 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-xl app-card shadow-[0px_16px_40px_rgba(0,7,103,0.28)] border border-[#e8bcb7]/45 overflow-hidden">
+      <div class="px-6 py-4 border-b border-[#e8bcb7]/45 bg-[#000767] flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">New Project</h3>
+          <p class="text-xs text-blue-200 mt-0.5">Create a project directly from the portal.</p>
+        </div>
+        <button id="newProjectCloseBtn" type="button" class="text-white/70 hover:text-white text-2xl leading-none font-light">&times;</button>
+      </div>
+
+      <form id="newProjectForm" class="px-6 py-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Project Name</label>
+          <input id="npName" required class="app-input" />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Client</label>
+            <select id="npClient" required class="app-input"><option value="">Select client</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Type</label>
+            <select id="npType" class="app-input">
+              <option value="">Select type</option>
+              <option value="Platform">Platform</option>
+              <option value="Bespoke">Bespoke</option>
+              <option value="Managed Service">Managed Service</option>
+              <option value="Roadmap">Roadmap</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Stage</label>
+            <input id="npStage" class="app-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Engineering Lead</label>
+            <select id="npLead" class="app-input"><option value="">Select engineer</option></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Commercial Status</label>
+          <input id="npCommercialStatus" class="app-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Brief Context</label>
+          <textarea id="npBriefContext" rows="3" class="app-input"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Risks / Dependencies</label>
+          <input id="npRisks" class="app-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Link to Repo</label>
+          <input id="npRepo" class="app-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Link to Staging</label>
+          <input id="npStaging" class="app-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Link to Prod</label>
+          <input id="npProd" class="app-input" />
+        </div>
+
+        <div id="newProjectError" class="text-sm text-red-700 hidden"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="cancelNewProjectBtn" class="rounded-full px-4 py-2 text-sm font-semibold border border-[#e8bcb7]/50">Cancel</button>
+          <button type="submit" id="saveNewProjectBtn" class="bg-[#000767] text-white rounded-lg px-4 py-2 text-sm font-semibold">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const clientFilterEl = document.getElementById("clientFilter");
+const typeFilterEl = document.getElementById("typeFilter");
+const stageFilterEl = document.getElementById("stageFilter");
+const tableBodyEl = document.getElementById("projectsTableBody");
+const newProjectOverlayEl = document.getElementById('newProjectOverlay');
+const newProjectFormEl = document.getElementById('newProjectForm');
+const newProjectErrorEl = document.getElementById('newProjectError');
+const npClientEl = document.getElementById('npClient');
+const npLeadEl = document.getElementById('npLead');
+let allProjects = [];
+let stageHintFromQuery = new URLSearchParams(window.location.search).get('stage') || "";
+
+function esc(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function uniqueValues(items,key){return [...new Set(items.map(i=>(i[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
+
+function renderError(message){
+  tableBodyEl.innerHTML = `<tr><td class="px-4 py-3 text-sm text-red-700" colspan="5">${esc(message || 'Unable to load projects. Please try again.')}</td></tr>`;
+}
+
+function fillFilter(select, values, label) {
+  const current = select.value;
+  select.innerHTML = [`<option value="">${label}</option>`].concat(values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`)).join("");
+  if (values.includes(current)) select.value = current;
+}
+
+function renderRows(rows) {
+  if (!rows.length) {
+    tableBodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="5">No projects match selected filters.</td></tr>';
+    return;
+  }
+  tableBodyEl.innerHTML = rows.map(p=>`<tr class="hover:bg-[#f4f2ff] cursor-pointer" data-url="/projects-page/${p.id}"><td class="px-4 py-3 text-sm font-semibold">${esc(p.name)}</td><td class="px-4 py-3 text-sm">${esc(p.client_name||'-')}</td><td class="px-4 py-3 text-sm">${esc(p.type||'-')}</td><td class="px-4 py-3 text-sm">${esc(p.stage||'-')}</td><td class="px-4 py-3 text-sm">${esc(p.engineering_lead||'-')}</td></tr>`).join('');
+  tableBodyEl.querySelectorAll('tr[data-url]').forEach((r)=>r.addEventListener('click',()=>{ window.location.href = r.getAttribute('data-url'); }));
+}
+
+function setNewProjectError(message) {
+  const msg = String(message || '').trim();
+  if (!msg) {
+    newProjectErrorEl.classList.add('hidden');
+    newProjectErrorEl.textContent = '';
+    return;
+  }
+  newProjectErrorEl.classList.remove('hidden');
+  newProjectErrorEl.textContent = msg;
+}
+
+function resetNewProjectForm() {
+  newProjectFormEl.reset();
+  setNewProjectError('');
+}
+
+function openNewProjectModal() {
+  setNewProjectError('');
+  newProjectOverlayEl.classList.remove('hidden');
+  newProjectOverlayEl.setAttribute('aria-hidden', 'false');
+}
+
+function closeNewProjectModal() {
+  newProjectOverlayEl.classList.add('hidden');
+  newProjectOverlayEl.setAttribute('aria-hidden', 'true');
+  resetNewProjectForm();
+}
+
+function fillSelectOptions(selectEl, items, label) {
+  const options = (items || []).map((item) => `<option value="${item.id}">${esc(item.name)}</option>`).join('');
+  selectEl.innerHTML = `<option value="">${label}</option>${options}`;
+}
+
+async function loadNewProjectDropdowns() {
+  try {
+    const [clientsRes, engineersRes] = await Promise.all([
+      fetch('/clients'),
+      fetch('/engineers'),
+    ]);
+
+    const clientsPayload = await clientsRes.json();
+    const engineersPayload = await engineersRes.json();
+
+    if (!clientsRes.ok) throw new Error(clientsPayload.error || 'Failed to load clients');
+    if (!engineersRes.ok) throw new Error(engineersPayload.error || 'Failed to load engineers');
+
+    const clients = Array.isArray(clientsPayload.items) ? clientsPayload.items : [];
+    const engineers = Array.isArray(engineersPayload.items) ? engineersPayload.items : [];
+    fillSelectOptions(npClientEl, clients, 'Select client');
+    fillSelectOptions(npLeadEl, engineers, 'Select engineer');
+  } catch (err) {
+    setNewProjectError(err.message || 'Failed to load modal options.');
+  }
+}
+
+function applyFilters() {
+  const c = clientFilterEl.value;
+  const t = typeFilterEl.value;
+  const s = stageFilterEl.value;
+  const stageHint = String(stageHintFromQuery || '').toLowerCase();
+
+  const filtered = allProjects.filter((p) => {
+    const projectStage = String(p.stage || '');
+    const stageMatches = s
+      ? projectStage === s
+      : (stageHint ? projectStage.toLowerCase().includes(stageHint) : true);
+    return (!c || (p.client_name || '') === c) && (!t || (p.type || '') === t) && stageMatches;
+  });
+
+  renderRows(filtered);
+}
+
+async function loadProjects() {
+  tableBodyEl.innerHTML = '<tr><td class="px-4 py-3 text-sm text-[#5e3f3c]" colspan="5">Loading projects...</td></tr>';
+  try {
+    const res = await fetch('/projects');
+    if (!res.ok) throw new Error(`Failed to load projects (${res.status})`);
+    const payload = await res.json();
+    allProjects = Array.isArray(payload.items) ? payload.items : [];
+    fillFilter(clientFilterEl, uniqueValues(allProjects, 'client_name'), 'All Clients');
+    fillFilter(typeFilterEl, uniqueValues(allProjects, 'type'), 'All Types');
+    const allStages = uniqueValues(allProjects, 'stage');
+    fillFilter(stageFilterEl, allStages, 'All Stages');
+
+    if (stageHintFromQuery) {
+      const exact = allStages.find((v) => v.toLowerCase() === stageHintFromQuery.toLowerCase());
+      if (exact) {
+        stageFilterEl.value = exact;
+        stageHintFromQuery = '';
+      }
+    }
+
+    applyFilters();
+  } catch (err) {
+    renderError(err.message);
+  }
+}
+
+clientFilterEl.addEventListener('change', applyFilters);
+typeFilterEl.addEventListener('change', applyFilters);
+stageFilterEl.addEventListener('change', () => {
+  stageHintFromQuery = '';
+  applyFilters();
+});
+document.getElementById('refreshProjectsBtn').addEventListener('click', loadProjects);
+document.getElementById('newProjectBtn').addEventListener('click', async () => {
+  await loadNewProjectDropdowns();
+  openNewProjectModal();
+});
+document.getElementById('newProjectBackdrop').addEventListener('click', closeNewProjectModal);
+document.getElementById('newProjectCloseBtn').addEventListener('click', closeNewProjectModal);
+document.getElementById('cancelNewProjectBtn').addEventListener('click', closeNewProjectModal);
+
+newProjectFormEl.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setNewProjectError('');
+
+  const payload = {
+    name: document.getElementById('npName').value.trim(),
+    client_id: npClientEl.value ? Number(npClientEl.value) : null,
+    type: document.getElementById('npType').value || null,
+    stage: document.getElementById('npStage').value.trim() || null,
+    engineering_lead_id: npLeadEl.value ? Number(npLeadEl.value) : null,
+    commercial_status: document.getElementById('npCommercialStatus').value.trim() || null,
+    brief_context: document.getElementById('npBriefContext').value.trim() || null,
+    risks: document.getElementById('npRisks').value.trim() || null,
+    repo_links: document.getElementById('npRepo').value.trim() || null,
+    staging_link: document.getElementById('npStaging').value.trim() || null,
+    prod_link: document.getElementById('npProd').value.trim() || null,
+  };
+
+  try {
+    const res = await fetch('/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || 'Failed to create project.');
+
+    closeNewProjectModal();
+    await loadProjects();
+    showAlert('Project created successfully.', 'success', 'Project Created');
+  } catch (err) {
+    setNewProjectError(err.message || 'Failed to create project.');
+  }
+});
+
+document.addEventListener('DOMContentLoaded', loadProjects);
+</script>
+{% endblock %}

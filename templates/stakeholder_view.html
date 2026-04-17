@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block page_title %}My Stakeholder View{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto py-6 space-y-6">
+  <div class="app-card rounded-2xl border border-[#e8bcb7] p-6 shadow-sm">
+    <h1 class="text-2xl font-extrabold text-[#000767]">Stakeholder Dashboard</h1>
+    <p class="text-sm text-[#5e3f3c] mt-1">See project status, priority direction, due dates, and linked GitHub work in one connected thread.</p>
+  </div>
+
+  <div id="stateLoading" class="app-card rounded-2xl border border-[#e8bcb7] p-6 text-sm text-[#5e3f3c]">
+    Loading your view...
+  </div>
+
+  <div id="stateError" class="hidden rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"></div>
+
+  <div id="viewContent" class="hidden space-y-6">
+    <div class="app-card rounded-2xl border border-[#e8bcb7] p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#5e3f3c]">Assigned View</p>
+      <p id="currentViewName" class="text-sm font-semibold text-[#000767] mt-1">Loading...</p>
+    </div>
+
+    <div class="app-card rounded-2xl border border-[#e8bcb7] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#e8bcb7] flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-[#000767]">AI Update Summary</h2>
+        <button id="refreshSummaryBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#000767] text-white">Refresh Summary</button>
+      </div>
+      <div class="p-5">
+        <p id="summaryGeneratedAt" class="text-xs text-[#5e3f3c] mb-2"></p>
+        <div id="summaryText" class="text-sm text-[#2f2f2f] whitespace-pre-wrap">No summary generated yet.</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="summaryCards"></div>
+
+    <div class="app-card rounded-2xl border border-[#e8bcb7] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-[#5e3f3c]">Project Sorting</p>
+        <p class="text-xs text-[#5e3f3c] mt-1">Sort by priority, due date urgency, or latest activity.</p>
+      </div>
+      <select id="projectSortSelect" class="app-input w-full md:w-[320px]">
+        <option value="priority">Priority (highest first)</option>
+        <option value="due_date">Due date (soonest first)</option>
+        <option value="recent">Most recently updated</option>
+      </select>
+    </div>
+
+    <div class="app-card rounded-2xl border border-[#e8bcb7] p-4" id="weeklyChangesWidget"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="app-card rounded-2xl border border-[#e8bcb7] p-4" id="atRiskWidget"></div>
+      <div class="app-card rounded-2xl border border-[#e8bcb7] p-4" id="priorityChangesTable"></div>
+    </div>
+
+    <div class="app-card rounded-2xl border border-[#e8bcb7] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#e8bcb7]">
+        <h2 class="text-lg font-bold text-[#000767]">Projects In Scope</h2>
+        <p class="text-xs text-[#5e3f3c] mt-1">Priority rank uses 1 as highest. Movement is derived from due-date urgency and project freshness.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="app-table-head text-[#5e3f3c] uppercase text-xs tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Project</th>
+              <th class="px-4 py-3 text-left">Client</th>
+              <th class="px-4 py-3 text-left">Stage</th>
+              <th class="px-4 py-3 text-left">Status</th>
+              <th class="px-4 py-3 text-left">Priority</th>
+              <th class="px-4 py-3 text-left">Due Date</th>
+              <th class="px-4 py-3 text-left">Movement</th>
+            </tr>
+          </thead>
+          <tbody id="projectsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="app-card rounded-2xl border border-[#e8bcb7] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#e8bcb7] flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-[#000767]">Program Timeline Thread</h2>
+        <p id="timelineMeta" class="text-xs text-[#5e3f3c]"></p>
+      </div>
+      <div id="timelineList" class="divide-y divide-[#f1dfdd]"></div>
+    </div>
+
+    <div class="app-card rounded-2xl border border-[#e8bcb7] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#e8bcb7]">
+        <h2 class="text-lg font-bold text-[#000767]">GitHub Items</h2>
+      </div>
+      <div class="max-h-96 overflow-y-auto" id="issuesList"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const loadingEl = document.getElementById('stateLoading');
+  const errorEl = document.getElementById('stateError');
+  const contentEl = document.getElementById('viewContent');
+  const summaryEl = document.getElementById('summaryCards');
+  const summaryTextEl = document.getElementById('summaryText');
+  const summaryGeneratedAtEl = document.getElementById('summaryGeneratedAt');
+  const refreshSummaryBtn = document.getElementById('refreshSummaryBtn');
+  const projectsBody = document.getElementById('projectsBody');
+  const issuesList = document.getElementById('issuesList');
+  const timelineList = document.getElementById('timelineList');
+  const timelineMeta = document.getElementById('timelineMeta');
+  const currentViewName = document.getElementById('currentViewName');
+  const projectSortSelect = document.getElementById('projectSortSelect');
+  const weeklyChangesWidget = document.getElementById('weeklyChangesWidget');
+  const atRiskWidget = document.getElementById('atRiskWidget');
+  const priorityChangesTable = document.getElementById('priorityChangesTable');
+  let selectedViewId = null;
+  let lastPayload = null;
+
+  function esc(v){
+    return String(v || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function summaryCard(label, value){
+    return `<div class="rounded-xl border border-[#e8bcb7] bg-white p-4">
+      <div class="text-xs uppercase tracking-wide text-[#5e3f3c] font-semibold">${esc(label)}</div>
+      <div class="text-2xl font-extrabold text-[#000767] mt-1">${esc(value)}</div>
+    </div>`;
+  }
+
+  function parseDate(value){
+    if(!value) return null;
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatDate(value){
+    const d = parseDate(value);
+    if(!d) return '-';
+    return d.toLocaleDateString();
+  }
+
+  function movementBadge(project){
+    const explicit = String(project.movement_label || '').trim();
+    if(explicit === 'Moved Up'){
+      return '<span class="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-xs font-semibold" title="Priority moved up based on change history">Moved Up</span>';
+    }
+    if(explicit === 'Moved Down'){
+      return '<span class="inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-xs font-semibold" title="Priority moved down based on change history">Moved Down</span>';
+    }
+    if(explicit === 'Stable'){
+      return '<span class="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2 py-0.5 text-xs font-semibold" title="No recent priority change logged">Stable</span>';
+    }
+
+    const due = parseDate(project.due_date);
+    const updated = parseDate(project.updated_at);
+    if(due){
+      const days = Math.floor((due.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+      if(days < 0){
+        return '<span class="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-xs font-semibold">Overdue</span>';
+      }
+      if(days <= 7){
+        return '<span class="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-xs font-semibold">Moved Up</span>';
+      }
+    }
+    if(updated){
+      const age = Math.floor((Date.now() - updated.getTime()) / (1000 * 60 * 60 * 24));
+      if(age > 14){
+        return '<span class="inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-xs font-semibold">Moved Down</span>';
+      }
+    }
+    return '<span class="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2 py-0.5 text-xs font-semibold">Stable</span>';
+  }
+
+  function renderTimeline(projects, issues, changes){
+    const timelineItems = [];
+    (projects || []).forEach((p) => {
+      timelineItems.push({
+        type: 'project',
+        title: p.name || 'Unnamed project',
+        detail: `${p.client_name || '-'} · ${p.status || '-'}${p.priority_rank != null ? ` · Priority ${p.priority_rank}` : ''}`,
+        date: p.updated_at || p.due_date || null,
+      });
+    });
+
+    (issues || []).forEach((i) => {
+      timelineItems.push({
+        type: 'issue',
+        title: i.title || 'Untitled item',
+        detail: `${i.repo_name || '-'} · ${i.status || i.state || '-'}${i.assignee ? ` · ${i.assignee}` : ''}`,
+        date: i.updated_at || null,
+        url: i.html_url || '',
+      });
+    });
+
+    (changes || []).forEach((c) => {
+      timelineItems.push({
+        type: 'change',
+        title: `${c.project_name || 'Project'}: ${c.field_name || 'field'} updated`,
+        detail: `${c.old_value || '-'} -> ${c.new_value || '-'}`,
+        date: c.changed_at || null,
+      });
+    });
+
+    timelineItems.sort((a, b) => {
+      const aDate = parseDate(a.date);
+      const bDate = parseDate(b.date);
+      if(!aDate && !bDate) return 0;
+      if(!aDate) return 1;
+      if(!bDate) return -1;
+      return bDate.getTime() - aDate.getTime();
+    });
+
+    timelineMeta.textContent = `${timelineItems.length} timeline event(s)`;
+    if(!timelineItems.length){
+      timelineList.innerHTML = '<div class="px-5 py-6 text-sm text-[#5e3f3c]">No timeline events yet. If this looks wrong, ask admin to link your stakeholder profile to projects.</div>';
+      return;
+    }
+
+    timelineList.innerHTML = timelineItems.slice(0, 20).map((item) => `
+      <div class="px-5 py-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-wide text-[#5e3f3c] font-semibold">${esc(item.type)}</p>
+            <p class="text-sm font-semibold text-[#000767]">${item.url ? `<a class="hover:underline" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.title)}</a>` : esc(item.title)}</p>
+            <p class="text-xs text-[#5e3f3c] mt-1">${esc(item.detail)}</p>
+          </div>
+          <p class="text-xs text-[#5e3f3c] whitespace-nowrap">${esc(formatDate(item.date))}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function render(payload){
+    lastPayload = payload;
+    const assignedViews = payload.assigned_views || [];
+    selectedViewId = payload.selected_view_id || selectedViewId;
+    const selectedView = assignedViews.find((v) => Number(v.view_id) === Number(selectedViewId)) || assignedViews[0] || null;
+    currentViewName.textContent = selectedView ? (selectedView.name || `View ${selectedView.view_id}`) : 'No assigned view';
+
+    const summary = payload.summary || {};
+
+    summaryEl.innerHTML = [
+      summaryCard('Projects', summary.projects_total || 0),
+      summaryCard('Issues', summary.issues_total || 0),
+      summaryCard('Open Issues', summary.issues_open || 0),
+      summaryCard('Blocked', summary.blocked_items || 0),
+    ].join('');
+
+    weeklyChangesWidget.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="rounded-xl border border-[#e8bcb7] bg-[#fbf8ff] p-3">
+          <p class="text-xs uppercase tracking-wide text-[#5e3f3c] font-semibold">Priority Up (7 days)</p>
+          <p class="text-2xl font-extrabold text-[#000767] mt-1">${esc(summary.priority_up_last_7_days || 0)}</p>
+        </div>
+        <div class="rounded-xl border border-[#e8bcb7] bg-[#fbf8ff] p-3">
+          <p class="text-xs uppercase tracking-wide text-[#5e3f3c] font-semibold">Priority Down (7 days)</p>
+          <p class="text-2xl font-extrabold text-[#000767] mt-1">${esc(summary.priority_down_last_7_days || 0)}</p>
+        </div>
+        <div class="rounded-xl border border-[#e8bcb7] bg-[#fbf8ff] p-3">
+          <p class="text-xs uppercase tracking-wide text-[#5e3f3c] font-semibold">All Changes (7 days)</p>
+          <p class="text-2xl font-extrabold text-[#000767] mt-1">${esc(summary.changes_last_7_days || 0)}</p>
+        </div>
+      </div>
+    `;
+
+    const projectsRaw = payload.projects || [];
+    const now = Date.now();
+    const atRisk = [...projectsRaw]
+      .map((p) => {
+        const due = parseDate(p.due_date);
+        const days = due ? Math.floor((due.getTime() - now) / (1000 * 60 * 60 * 24)) : 9999;
+        const overdue = days < 0;
+        return { ...p, risk_days: days, risk_overdue: overdue };
+      })
+      .sort((a, b) => {
+        if (a.risk_overdue !== b.risk_overdue) return a.risk_overdue ? -1 : 1;
+        return a.risk_days - b.risk_days;
+      })
+      .slice(0, 3);
+
+    atRiskWidget.innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-sm font-extrabold text-[#000767] uppercase tracking-wide">Top 3 At Risk</h3>
+        <p class="text-xs text-[#5e3f3c]">Overdue and nearest due dates</p>
+      </div>
+      ${atRisk.length ? atRisk.map((p) => `
+        <div class="rounded-lg border border-[#e8bcb7]/40 bg-[#fbf8ff] px-3 py-2 mb-2 last:mb-0">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-[#000767]">${esc(p.name || 'Unnamed')}</p>
+              <p class="text-xs text-[#5e3f3c]">Priority ${p.priority_rank != null ? esc(p.priority_rank) : '-'} · Due ${esc(formatDate(p.due_date))}</p>
+            </div>
+            <span class="text-xs font-semibold ${p.risk_overdue ? 'text-red-700' : 'text-amber-700'}">${p.risk_overdue ? 'Overdue' : `${esc(p.risk_days)}d left`}</span>
+          </div>
+        </div>
+      `).join('') : '<p class="text-sm text-[#5e3f3c]">No due-date risk data yet.</p>'}
+    `;
+
+    const projectChanges = payload.project_changes || [];
+    const priorityChanges = projectChanges.filter((c) => c.field_name === 'priority_rank').slice(0, 6);
+    priorityChangesTable.innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-sm font-extrabold text-[#000767] uppercase tracking-wide">Priority Changed This Week</h3>
+        <p class="text-xs text-[#5e3f3c]">Latest rank changes</p>
+      </div>
+      ${priorityChanges.length ? `
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs">
+            <thead>
+              <tr class="border-b border-[#e8bcb7]/40 text-[#5e3f3c] uppercase tracking-wide">
+                <th class="py-2 text-left">Project</th>
+                <th class="py-2 text-left">Change</th>
+                <th class="py-2 text-left">When</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${priorityChanges.map((c) => `
+                <tr class="border-b border-[#f1dfdd] last:border-b-0">
+                  <td class="py-2 text-[#000767] font-semibold">${esc(c.project_name || '-')}</td>
+                  <td class="py-2 text-[#5e3f3c]">${esc(c.old_value || '-')} -> ${esc(c.new_value || '-')}</td>
+                  <td class="py-2 text-[#5e3f3c]">${esc(formatDate(c.changed_at))}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '<p class="text-sm text-[#5e3f3c]">No recent priority changes recorded.</p>'}
+    `;
+
+    const latest = payload.latest_summary || {};
+    summaryTextEl.textContent = latest.summary_text || 'No summary generated yet.';
+    summaryGeneratedAtEl.textContent = latest.generated_at
+      ? `Last generated: ${latest.generated_at} (${latest.summary_source || 'unknown source'})`
+      : 'No generated summary yet.';
+
+    const projects = [...projectsRaw];
+    const sortBy = projectSortSelect.value || 'priority';
+
+    function urgentWeight(p){
+      const due = parseDate(p.due_date);
+      if (!due) return 0;
+      const days = Math.floor((due.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+      if (days < 0) return 3;
+      if (days <= 7) return 2;
+      if (days <= 14) return 1;
+      return 0;
+    }
+
+    projects.sort((a, b) => {
+      const urgentDiff = urgentWeight(b) - urgentWeight(a);
+      if (urgentDiff !== 0) return urgentDiff;
+
+      if (sortBy === 'recent') {
+        const ad = parseDate(a.updated_at);
+        const bd = parseDate(b.updated_at);
+        return (bd ? bd.getTime() : 0) - (ad ? ad.getTime() : 0);
+      }
+      if (sortBy === 'due_date') {
+        const ad = parseDate(a.due_date);
+        const bd = parseDate(b.due_date);
+        if (ad && bd) return ad.getTime() - bd.getTime();
+        if (ad) return -1;
+        if (bd) return 1;
+      }
+      const ap = Number.isFinite(Number(a.priority_rank)) ? Number(a.priority_rank) : 9999;
+      const bp = Number.isFinite(Number(b.priority_rank)) ? Number(b.priority_rank) : 9999;
+      if (ap !== bp) return ap - bp;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+    projectsBody.innerHTML = projects.length
+      ? projects.map((p) => `
+          <tr class="border-t border-[#f1dfdd]">
+            <td class="px-4 py-3 text-[#000767] font-semibold">${esc(p.name)}</td>
+            <td class="px-4 py-3 text-[#5e3f3c]">${esc(p.client_name)}</td>
+            <td class="px-4 py-3 text-[#5e3f3c]">${esc(p.stage || '-')}</td>
+            <td class="px-4 py-3 text-[#5e3f3c]">${esc(p.status || '-')}</td>
+            <td class="px-4 py-3 text-[#5e3f3c]">${p.priority_rank != null ? esc(p.priority_rank) : '-'}</td>
+            <td class="px-4 py-3 text-[#5e3f3c]">${esc(formatDate(p.due_date))}</td>
+            <td class="px-4 py-3">${movementBadge(p)}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="7" class="px-4 py-6 text-center text-[#5e3f3c]">No projects matched your configured view. Ask admin to link your stakeholder profile to the relevant projects.</td></tr>`;
+
+    const issues = payload.github_items || [];
+    issuesList.innerHTML = issues.length
+      ? issues.map((i) => `
+          <div class="px-5 py-4 border-b border-[#f1dfdd]">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="font-semibold text-[#000767]">${esc(i.title || 'Untitled item')}</div>
+                <div class="text-xs text-[#5e3f3c] mt-1">Repo: ${esc(i.repo_name || '-')} • Status: ${esc(i.status || i.state || '-')}</div>
+              </div>
+              ${i.html_url ? `<a class="text-xs font-semibold text-[#1b247f]" href="${esc(i.html_url)}" target="_blank" rel="noopener">Open</a>` : ''}
+            </div>
+          </div>
+        `).join('')
+      : `<div class="px-5 py-8 text-sm text-[#5e3f3c]">No GitHub items matched this view.</div>`;
+
+    renderTimeline(projects, issues, projectChanges);
+
+  }
+
+  async function load(viewId){
+    loadingEl.classList.remove('hidden');
+    errorEl.classList.add('hidden');
+    contentEl.classList.add('hidden');
+
+    try {
+      const query = viewId ? `?view_id=${encodeURIComponent(viewId)}` : '';
+      const resp = await fetch(`/stakeholder/view-data${query}`);
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to load view');
+
+      render(data);
+      contentEl.classList.remove('hidden');
+      loadingEl.classList.add('hidden');
+    } catch (err) {
+      loadingEl.classList.add('hidden');
+      errorEl.textContent = err.message || 'Failed to load stakeholder view';
+      errorEl.classList.remove('hidden');
+    }
+  }
+
+  refreshSummaryBtn.addEventListener('click', async () => {
+    refreshSummaryBtn.disabled = true;
+    const oldText = refreshSummaryBtn.textContent;
+    refreshSummaryBtn.textContent = 'Generating...';
+    try {
+      const body = selectedViewId ? { view_id: Number(selectedViewId) } : {};
+      const resp = await fetch('/stakeholder/view-summary/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to generate summary');
+      summaryTextEl.textContent = data.summary_text || 'Summary generated.';
+      summaryGeneratedAtEl.textContent = data.latest?.generated_at
+        ? `Last generated: ${data.latest.generated_at} (${data.summary_source || 'unknown source'})`
+        : 'Summary generated.';
+    } catch (err) {
+      errorEl.textContent = err.message || 'Summary generation failed';
+      errorEl.classList.remove('hidden');
+    } finally {
+      refreshSummaryBtn.disabled = false;
+      refreshSummaryBtn.textContent = oldText;
+    }
+  });
+
+  projectSortSelect.addEventListener('change', () => {
+    if (lastPayload) render(lastPayload);
+  });
+
+  load();
+})();
+</script>
+{% endblock %}

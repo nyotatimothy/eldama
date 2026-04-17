@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block page_title %}Emails{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-1 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] h-fit">
+      <h1 class="text-2xl font-extrabold mb-4">Email Tracker</h1>
+      <form id="emailForm" class="space-y-3">
+        <input id="emailId" type="hidden" />
+        <input id="sender" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Sender email" required />
+        <input id="dateSent" type="datetime-local" step="1" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" required />
+        <input id="subject" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Subject" />
+        <select id="relatedProjectId" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]"><option value="">Related project (optional)</option></select>
+        <textarea id="messageBody" rows="6" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Email message" required></textarea>
+        <div class="flex gap-2">
+          <button id="saveEmailBtn" type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold">Add Email</button>
+          <button id="resetEmailBtn" type="button" class="rounded-lg px-4 py-2 font-semibold border border-[#e8bcb7]/50">Reset</button>
+        </div>
+      </form>
+      <div id="emailMessage" class="mt-3 text-sm"></div>
+    </section>
+
+    <section class="lg:col-span-2 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold">Email Log</h2>
+        <button id="refreshEmails" class="text-sm font-semibold text-[#bb0014]">Refresh</button>
+      </div>
+      <div id="emailsList" class="space-y-3"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const listEl = document.getElementById('emailsList');
+const msgEl = document.getElementById('emailMessage');
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function setMsg(text, ok=false){
+  msgEl.textContent = text || '';
+  msgEl.className = ok ? 'mt-3 text-sm text-green-700' : 'mt-3 text-sm text-red-700';
+}
+
+function toIsoNoTimezone(rawDate){
+  if (!rawDate) return '';
+  return rawDate.length === 16 ? `${rawDate}:00` : rawDate;
+}
+
+function toDateTimeLocal(raw){
+  if (!raw) return '';
+  const s = String(raw).replace(' ', 'T');
+  return s.slice(0, 19);
+}
+
+function resetForm(){
+  document.getElementById('emailForm').reset();
+  document.getElementById('emailId').value = '';
+  document.getElementById('saveEmailBtn').textContent = 'Add Email';
+}
+
+async function loadProjects(){
+  const select = document.getElementById('relatedProjectId');
+  try {
+    const res = await fetch('/projects');
+    if (!res.ok) throw new Error();
+    const payload = await res.json();
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    select.innerHTML = ['<option value="">Related project (optional)</option>'].concat(items.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`)).join('');
+  } catch (_) {
+    select.innerHTML = '<option value="">Related project (optional)</option>';
+  }
+}
+
+async function loadEmails(){
+  listEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading...</p>';
+  try {
+    const res = await fetch('/emails');
+    if(!res.ok) throw new Error(`Failed to load emails (${res.status})`);
+    const payload = await res.json();
+    const items = Array.isArray(payload.items)?payload.items:[];
+    if(!items.length){ listEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No emails logged.</p>'; return; }
+    listEl.innerHTML = items.map(e=>`<article class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]"><div class="flex justify-between gap-3 mb-1"><p class="font-semibold">${esc(e.subject||'No subject')}</p><span class="text-xs text-[#5e3f3c]">${esc(e.date_sent||'-')}</span></div><p class="text-xs text-[#5e3f3c] mb-1">From: ${esc(e.sender||'-')} | Project: ${esc(e.related_project_name || e.related_project_id || '-')}</p><p class="text-sm">${esc(e.message_body||'')}</p><div class="mt-2 flex gap-3 text-sm"><button class="text-[#bb0014]" data-edit-email="${e.id}">Edit</button><button class="text-red-700" data-delete-email="${e.id}">Delete</button></div></article>`).join('');
+
+    listEl.querySelectorAll('[data-edit-email]').forEach((btn)=>btn.addEventListener('click', ()=>{
+      const id = Number(btn.getAttribute('data-edit-email'));
+      const item = items.find((x)=>Number(x.id)===id);
+      if (!item) return;
+      document.getElementById('emailId').value = item.id;
+      document.getElementById('sender').value = item.sender || '';
+      document.getElementById('dateSent').value = toDateTimeLocal(item.date_sent || '');
+      document.getElementById('subject').value = item.subject || '';
+      document.getElementById('messageBody').value = item.message_body || '';
+      document.getElementById('relatedProjectId').value = item.related_project_id || '';
+      document.getElementById('saveEmailBtn').textContent = 'Update Email';
+      setMsg('Editing selected email.', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+
+    listEl.querySelectorAll('[data-delete-email]').forEach((btn)=>btn.addEventListener('click', ()=>{
+      const id = Number(btn.getAttribute('data-delete-email'));
+      showConfirm('Delete this email entry?', async ()=>{
+        const res = await fetch(`/emails/${id}`, { method: 'DELETE' });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to delete email.');
+        setMsg('Email deleted successfully.', true);
+        await loadEmails();
+      });
+    }));
+  } catch(err) {
+    listEl.innerHTML = `<p class="text-sm text-red-700">${esc(err.message || 'Unable to load emails right now.')}</p>`;
+  }
+}
+
+document.getElementById('emailForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  setMsg('Submitting...');
+  try {
+    const emailId = document.getElementById('emailId').value;
+    const body = {
+      sender: document.getElementById('sender').value.trim(),
+      date_sent: toIsoNoTimezone(document.getElementById('dateSent').value),
+      subject: document.getElementById('subject').value.trim(),
+      message_body: document.getElementById('messageBody').value.trim()
+    };
+    const rel = document.getElementById('relatedProjectId').value.trim();
+    if(rel) body.related_project_id = Number(rel);
+
+    const res = await fetch(emailId ? `/emails/${emailId}` : '/emails', {
+      method: emailId ? 'PUT' : 'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const payload = await res.json();
+    if(!res.ok){ throw new Error(payload.error || 'Failed to save email.'); }
+    setMsg(emailId ? 'Email updated successfully.' : 'Email saved successfully.', true);
+    resetForm();
+    await loadEmails();
+  } catch(err) {
+    setMsg(err.message || 'Failed to save email.');
+  }
+});
+
+document.getElementById('refreshEmails').addEventListener('click', loadEmails);
+document.getElementById('resetEmailBtn').addEventListener('click', resetForm);
+document.addEventListener('DOMContentLoaded', async ()=>{ await loadProjects(); await loadEmails(); });
+</script>
+{% endblock %}

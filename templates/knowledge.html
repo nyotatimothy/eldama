@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block page_title %}Knowledge Base{% endblock %}
+{% block head_extras %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-6">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-1 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)] h-fit">
+      <h1 class="text-2xl font-extrabold mb-4">Knowledge Base</h1>
+      <form id="docForm" class="space-y-3">
+        <input id="docId" type="hidden" />
+        <input id="docTitle" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Title" required />
+        <input id="docCategory" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Category" />
+        <textarea id="docContent" rows="6" class="w-full rounded-lg border border-[#e8bcb7]/50 px-3 py-2 bg-[#fbf8ff]" placeholder="Document content" required></textarea>
+        <div class="flex gap-2">
+          <button type="submit" class="bg-[#bb0014] text-white rounded-lg px-4 py-2 font-semibold" id="saveDocBtn">Add Document</button>
+          <button type="button" id="resetDoc" class="rounded-lg px-4 py-2 font-semibold border border-[#e8bcb7]/50">Reset</button>
+        </div>
+      </form>
+      <div id="docMessage" class="mt-3 text-sm"></div>
+    </section>
+
+    <section class="lg:col-span-2 bg-white rounded-xl p-6 shadow-[0px_12px_24px_rgba(27,36,127,0.06)]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold">Documents</h2>
+        <button id="refreshDocs" class="text-sm font-semibold text-[#bb0014]">Refresh</button>
+      </div>
+      <div id="docsList" class="space-y-3"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const docsListEl = document.getElementById('docsList');
+const docMsgEl = document.getElementById('docMessage');
+let allDocs = [];
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function setMsg(text, ok=false){
+  docMsgEl.textContent = text || '';
+  docMsgEl.className = ok ? 'mt-3 text-sm text-green-700' : 'mt-3 text-sm text-red-700';
+}
+
+function resetForm(){
+  document.getElementById('docForm').reset();
+  document.getElementById('docId').value = '';
+  document.getElementById('saveDocBtn').textContent = 'Add Document';
+}
+
+async function loadDocs(){
+  docsListEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">Loading...</p>';
+  try {
+    const res = await fetch('/documents');
+    if(!res.ok) throw new Error(`Failed to load documents (${res.status})`);
+    const payload = await res.json();
+    const items = Array.isArray(payload.items)?payload.items:[];
+    allDocs = items;
+    if(!items.length){ docsListEl.innerHTML = '<p class="text-sm text-[#5e3f3c]">No documents yet.</p>'; return; }
+    docsListEl.innerHTML = items.map(d=>`<article class="rounded-lg border border-[#e8bcb7]/40 p-3 bg-[#fbf8ff]"><div class="flex justify-between gap-3 mb-1"><button class="font-semibold text-left hover:underline" data-open="${d.id}">${esc(d.title)}</button><span class="text-xs text-[#5e3f3c]">${esc(d.category||'General')}</span></div><p class="text-xs text-[#5e3f3c] mb-2">Added: ${esc(d.date_added||'-')}</p><div class="flex gap-2 text-xs"><button class="border border-[#e8bcb7] text-[#5e3f3c] rounded-full px-3 py-1 font-semibold hover:bg-[#e8bcb7]/10" data-edit="${d.id}">✏️ Edit</button><button class="border border-[#000767] text-[#000767] rounded-full px-3 py-1 font-semibold hover:bg-[#000767]/10" data-pdf="${d.id}">📄 Export PDF</button><button class="border border-red-200 text-red-700 rounded-full px-3 py-1 font-semibold hover:bg-red-50" data-delete="${d.id}">🗑 Delete</button></div><div id="docView-${d.id}" class="hidden mt-2 text-sm text-[#2f2f2f]"></div></article>`).join('');
+
+    docsListEl.querySelectorAll('[data-open]').forEach((btn)=>btn.addEventListener('click', async ()=>{
+      const id = Number(btn.getAttribute('data-open'));
+      const view = document.getElementById(`docView-${id}`);
+      const currentlyHidden = view.classList.contains('hidden');
+      if (!currentlyHidden) {
+        view.classList.add('hidden');
+        view.innerHTML = '';
+        return;
+      }
+      try {
+        const res = await fetch(`/documents/${id}`);
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to load document.');
+        view.classList.remove('hidden');
+        view.innerHTML = `<div class="rounded border border-[#e8bcb7]/40 bg-white p-3 whitespace-pre-wrap">${esc(payload.content || '')}</div>`;
+      } catch (err) {
+        showAlert(err.message || 'Failed to load document.', 'error', 'Load Failed');
+      }
+    }));
+
+    docsListEl.querySelectorAll('[data-edit]').forEach((btn)=>btn.addEventListener('click', async ()=>{
+      const id = Number(btn.getAttribute('data-edit'));
+      try {
+        const res = await fetch(`/documents/${id}`);
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to load document.');
+        document.getElementById('docId').value = payload.id;
+        document.getElementById('docTitle').value = payload.title || '';
+        document.getElementById('docCategory').value = payload.category || '';
+        document.getElementById('docContent').value = payload.content || '';
+        document.getElementById('saveDocBtn').textContent = 'Update Document';
+        setMsg('Editing selected document.', true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        setMsg(err.message || 'Failed to load document.');
+      }
+    }));
+
+    docsListEl.querySelectorAll('[data-delete]').forEach((btn)=>btn.addEventListener('click', async ()=>{
+      const id = Number(btn.getAttribute('data-delete'));
+      showConfirm('Delete this document?', async ()=>{
+        const res = await fetch(`/documents/${id}`, { method: 'DELETE' });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to delete document.');
+        setMsg('Document deleted.', true);
+        await loadDocs();
+      });
+    }));
+
+    docsListEl.querySelectorAll('[data-pdf]').forEach((btn)=>btn.addEventListener('click', async ()=>{
+      const id = Number(btn.getAttribute('data-pdf'));
+      try {
+        const res = await fetch(`/documents/${id}`);
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Failed to load document.');
+        
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 15;
+        const contentWidth = pageWidth - 2 * margin;
+        let yPos = margin;
+        
+        // Title
+        doc.setFontSize(18);
+        doc.setFont(undefined, 'bold');
+        const titleLines = doc.splitTextToSize(payload.title || 'Untitled', contentWidth);
+        titleLines.forEach((line, i) => {
+          if (yPos + 10 > pageHeight - margin) {
+            doc.addPage();
+            yPos = margin;
+          }
+          doc.text(line, margin, yPos);
+          yPos += 7;
+        });
+        
+        yPos += 3;
+        
+        // Category and Date
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'normal');
+        doc.setTextColor(100, 100, 100);
+        const subtitle = 'Category: ' + (payload.category || 'General') + ' | Added: ' + (payload.date_added || '-');
+        doc.text(subtitle, margin, yPos);
+        yPos += 8;
+        
+        doc.setTextColor(0, 0, 0);
+        
+        // Content
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'normal');
+        const contentLines = doc.splitTextToSize(payload.content || '', contentWidth);
+        contentLines.forEach((line) => {
+          if (yPos + 7 > pageHeight - margin) {
+            doc.addPage();
+            yPos = margin;
+          }
+          doc.text(line, margin, yPos);
+          yPos += 7;
+        });
+        
+        const filename = (payload.title || 'document').replace(/[^\\w\\s.-]/g, '') + '.pdf';
+        doc.save(filename);
+        showAlert('PDF exported successfully.', 'success', 'Export Complete');
+      } catch (err) {
+        showAlert(err.message || 'Failed to export PDF.', 'error', 'Export Failed');
+      }
+    }));
+  } catch(err) {
+    docsListEl.innerHTML = `<p class="text-sm text-red-700">${esc(err.message || 'Unable to load documents right now.')}</p>`;
+  }
+}
+
+document.getElementById('docForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  setMsg('Submitting...');
+  const docId = document.getElementById('docId').value;
+  const body = { title: document.getElementById('docTitle').value.trim(), category: document.getElementById('docCategory').value.trim(), content: document.getElementById('docContent').value.trim() };
+  try {
+    const res = await fetch(docId ? `/documents/${docId}` : '/documents', { method: docId ? 'PUT' : 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const payload = await res.json();
+    if(!res.ok){ throw new Error(payload.error || 'Failed to save document.'); }
+    setMsg(docId ? 'Document updated successfully.' : 'Document saved successfully.', true);
+    resetForm();
+    await loadDocs();
+  } catch(err){
+    setMsg(err.message || 'Failed to save document.');
+  }
+});
+
+document.getElementById('resetDoc').addEventListener('click', resetForm);
+document.getElementById('refreshDocs').addEventListener('click', loadDocs);
+document.addEventListener('DOMContentLoaded', loadDocs);
+</script>
+{% endblock %}

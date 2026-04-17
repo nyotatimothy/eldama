@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block page_title %}GitHub Issues{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-extrabold text-[#000767]">GitHub Issues</h1>
+      <p class="text-sm text-[#5e3f3c] mt-1">Synced board items from GitHub Project #{{ github_project_number }}</p>
+    </div>
+    <button id="syncNowBtn" class="inline-flex items-center gap-2 rounded-lg bg-[#000767] text-white px-4 py-2 text-sm font-semibold hover:bg-[#1b247f] transition">
+      <span class="material-symbols-outlined text-base">sync</span>
+      Sync Now
+    </button>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <article class="rounded-xl bg-white border border-[#e8bcb7]/45 p-4">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold">Total</p>
+      <p id="sumTotal" class="text-3xl font-extrabold mt-1 text-[#000767]">0</p>
+    </article>
+    <article class="rounded-xl bg-white border border-[#e8bcb7]/45 p-4">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold">In Progress</p>
+      <p id="sumInProgress" class="text-3xl font-extrabold mt-1 text-blue-700">0</p>
+    </article>
+    <article class="rounded-xl bg-white border border-[#e8bcb7]/45 p-4">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold">Todo</p>
+      <p id="sumTodo" class="text-3xl font-extrabold mt-1 text-amber-700">0</p>
+    </article>
+    <article class="rounded-xl bg-white border border-[#e8bcb7]/45 p-4">
+      <p class="text-xs uppercase tracking-wider text-[#5e3f3c] font-bold">Done</p>
+      <p id="sumDone" class="text-3xl font-extrabold mt-1 text-green-700">0</p>
+    </article>
+  </div>
+
+  <div class="rounded-xl bg-white border border-[#e8bcb7]/45 p-4">
+    <div class="grid md:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Status</label>
+        <select id="statusFilter" class="w-full rounded-lg border border-[#e8bcb7]/60 px-3 py-2 bg-[#fbf8ff] text-sm">
+          <option value="">All statuses</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Repo</label>
+        <select id="repoFilter" class="w-full rounded-lg border border-[#e8bcb7]/60 px-3 py-2 bg-[#fbf8ff] text-sm">
+          <option value="">All repos</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5e3f3c] mb-1">Assignee</label>
+        <select id="assigneeFilter" multiple size="4" class="w-full rounded-lg border border-[#e8bcb7]/60 px-3 py-2 bg-[#fbf8ff] text-sm"></select>
+      </div>
+      <div class="flex items-end">
+        <button id="refreshBtn" class="w-full md:w-auto rounded-lg border border-[#d3d5e8] text-[#000767] px-4 py-2 text-sm font-semibold hover:bg-[#f5f6ff]">Refresh</button>
+      </div>
+    </div>
+
+    <p id="githubMsg" class="mt-3 text-sm text-[#5e3f3c]"></p>
+
+    <div class="mt-4 overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="text-left text-[#5e3f3c] border-b border-[#e8bcb7]/45">
+            <th class="px-3 py-2 font-semibold">Title</th>
+            <th class="px-3 py-2 font-semibold">Status</th>
+            <th class="px-3 py-2 font-semibold">Repo</th>
+            <th class="px-3 py-2 font-semibold">Linked Project</th>
+            <th class="px-3 py-2 font-semibold">Milestone</th>
+            <th class="px-3 py-2 font-semibold">Assignee</th>
+            <th class="px-3 py-2 font-semibold">Last Updated</th>
+          </tr>
+        </thead>
+        <tbody id="issuesBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+const projectNumber = {{ github_project_number }};
+const issuesBody = document.getElementById('issuesBody');
+const msgEl = document.getElementById('githubMsg');
+const statusFilterEl = document.getElementById('statusFilter');
+const repoFilterEl = document.getElementById('repoFilter');
+const assigneeFilterEl = document.getElementById('assigneeFilter');
+const sumTotalEl = document.getElementById('sumTotal');
+const sumInProgressEl = document.getElementById('sumInProgress');
+const sumTodoEl = document.getElementById('sumTodo');
+const sumDoneEl = document.getElementById('sumDone');
+
+let allItems = [];
+
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function normalizeStatus(status){
+  const s = String(status || '').trim().toLowerCase();
+  if (!s) return 'Todo';
+  if (s.includes('progress') || s === 'in progress') return 'In Progress';
+  if (s.includes('todo') || s.includes('to do') || s.includes('backlog')) return 'Todo';
+  if (s.includes('done') || s.includes('complete') || s.includes('closed')) return 'Done';
+  if (s.includes('block')) return 'Blocked';
+  return status;
+}
+
+function badgeClass(status){
+  if (status === 'Todo') return 'bg-amber-100 text-amber-800 border-amber-200';
+  if (status === 'In Progress') return 'bg-blue-100 text-blue-800 border-blue-200';
+  if (status === 'Done') return 'bg-green-100 text-green-800 border-green-200';
+  if (status === 'Blocked') return 'bg-red-100 text-red-800 border-red-200';
+  return 'bg-slate-100 text-slate-700 border-slate-200';
+}
+
+function labelClass(label){
+  const l = String(label || '').trim().toLowerCase();
+  if (l.includes('bug')) return 'bg-red-100 text-red-800 border-red-200';
+  if (l.includes('blocked') || l.includes('blocker')) return 'bg-orange-100 text-orange-800 border-orange-200';
+  if (l.includes('feature')) return 'bg-blue-100 text-blue-800 border-blue-200';
+  return 'bg-slate-100 text-slate-700 border-slate-200';
+}
+
+function fmtDate(v){
+  if(!v) return '-';
+  const d = new Date(v);
+  if(Number.isNaN(d.getTime())) return '-';
+  return d.toLocaleString();
+}
+
+function refreshSummary(items){
+  const normalized = items.map(i => normalizeStatus(i.status));
+  sumTotalEl.textContent = String(items.length);
+  sumInProgressEl.textContent = String(normalized.filter(s => s === 'In Progress').length);
+  sumTodoEl.textContent = String(normalized.filter(s => s === 'Todo').length);
+  sumDoneEl.textContent = String(normalized.filter(s => s === 'Done').length);
+}
+
+function fillFilters(items){
+  const statuses = Array.from(new Set(items.map(i => normalizeStatus(i.status)).filter(Boolean))).sort();
+  const repos = Array.from(new Set(items.map(i => i.repo_name).filter(Boolean))).sort();
+  const assignees = Array.from(new Set(
+    items.flatMap(i => String(i.assignee || '').split(',').map(s => s.trim()).filter(Boolean))
+  )).sort();
+
+  const curStatus = statusFilterEl.value;
+  const curRepo = repoFilterEl.value;
+  const curAssignees = Array.from(assigneeFilterEl.selectedOptions || []).map(o => o.value);
+
+  statusFilterEl.innerHTML = '<option value="">All statuses</option>' + statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  repoFilterEl.innerHTML = '<option value="">All repos</option>' + repos.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+  assigneeFilterEl.innerHTML = assignees.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+
+  statusFilterEl.value = statuses.includes(curStatus) ? curStatus : '';
+  repoFilterEl.value = repos.includes(curRepo) ? curRepo : '';
+  Array.from(assigneeFilterEl.options).forEach((opt) => {
+    opt.selected = curAssignees.includes(opt.value);
+  });
+}
+
+function renderTable(items){
+  if(!items.length){
+    issuesBody.innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-sm text-[#5e3f3c]">No synced GitHub items found.</td></tr>';
+    return;
+  }
+
+  issuesBody.innerHTML = items.map((i, idx) => {
+    const st = normalizeStatus(i.status);
+    const labelItems = String(i.labels || '').split(',').map(s => s.trim()).filter(Boolean);
+    const labelsHtml = labelItems.length
+      ? labelItems.map(lbl => `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${labelClass(lbl)}">${esc(lbl)}</span>`).join(' ')
+      : '<span class="text-xs text-[#8a7d7b]">No labels</span>';
+
+    const description = esc(i.body || 'No description provided.').replace(/\n/g, '<br>');
+    const commentsCount = Number(i.comments_count || 0);
+    const prLinked = i.pr_linked ? 'Yes' : 'No';
+
+    return `
+      <tr class="border-b border-[#e8bcb7]/30 align-top cursor-pointer hover:bg-[#fbf8ff]" data-expand-row="${idx}">
+        <td class="px-3 py-2">
+          <a href="${esc(i.html_url || '#')}" target="_blank" rel="noopener noreferrer" class="text-[#000767] hover:text-[#bb0014] font-semibold hover:underline" data-no-expand="true">
+            ${esc(i.title || '(untitled)')}
+          </a>
+          <div class="mt-1 flex flex-wrap gap-1">${labelsHtml}</div>
+        </td>
+        <td class="px-3 py-2">
+          <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${badgeClass(st)}">${esc(st || '-')}</span>
+        </td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(i.repo_name || '-')}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(i.linked_project_name || '-')}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(i.milestone || '-')}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(i.assignee || '-')}</td>
+        <td class="px-3 py-2 text-[#5e3f3c]">${esc(fmtDate(i.updated_at || i.synced_at))}</td>
+      </tr>
+      <tr class="hidden bg-[#fbf8ff]" data-detail-row="${idx}">
+        <td colspan="7" class="px-4 py-3">
+          <div class="text-xs text-[#5e3f3c] mb-2 flex flex-wrap gap-4">
+            <span><span class="font-semibold">Comments:</span> ${commentsCount}</span>
+            <span><span class="font-semibold">PR Linked:</span> ${prLinked}</span>
+            <span><span class="font-semibold">Closed At:</span> ${esc(fmtDate(i.closed_at))}</span>
+          </div>
+          <div class="text-sm text-[#000767] leading-6">${description}</div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  issuesBody.querySelectorAll('[data-expand-row]').forEach((row) => {
+    row.addEventListener('click', (evt) => {
+      if (evt.target.closest('[data-no-expand="true"]')) return;
+      const idx = row.getAttribute('data-expand-row');
+      const detail = issuesBody.querySelector(`[data-detail-row="${idx}"]`);
+      if (detail) detail.classList.toggle('hidden');
+    });
+  });
+}
+
+function applyFilters(){
+  const st = statusFilterEl.value;
+  const repo = repoFilterEl.value;
+  const selectedAssignees = Array.from(assigneeFilterEl.selectedOptions || []).map(o => o.value).filter(Boolean);
+  const filtered = allItems.filter(i => {
+    if(st && normalizeStatus(i.status) !== st) return false;
+    if(repo && (i.repo_name || '') !== repo) return false;
+    if(selectedAssignees.length){
+      const issueAssignees = String(i.assignee || '').split(',').map(s => s.trim()).filter(Boolean);
+      if(!issueAssignees.some(a => selectedAssignees.includes(a))) return false;
+    }
+    return true;
+  });
+  renderTable(filtered);
+  refreshSummary(filtered);
+}
+
+async function loadItems(){
+  msgEl.textContent = 'Loading items...';
+  try {
+    const selectedAssignees = Array.from(assigneeFilterEl.selectedOptions || []).map(o => o.value).filter(Boolean);
+    const params = new URLSearchParams();
+    selectedAssignees.forEach((a) => params.append('assignees', a));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await fetch(`/github/items${query}`);
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || `Failed to load items (${res.status})`);
+    allItems = Array.isArray(payload.items) ? payload.items : [];
+    fillFilters(allItems);
+    applyFilters();
+    msgEl.textContent = `${allItems.length} item(s) loaded.`;
+  } catch(err) {
+    issuesBody.innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-sm text-red-700">Unable to load GitHub items.</td></tr>';
+    msgEl.textContent = err.message || 'Failed to load GitHub items.';
+    refreshSummary([]);
+  }
+}
+
+async function syncNow(){
+  msgEl.textContent = `Syncing GitHub Project #${projectNumber}...`;
+  try {
+    const res = await fetch(`/github/projects/${projectNumber}/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    const payload = await res.json();
+    if(!res.ok) throw new Error(payload.error || `Sync failed (${res.status})`);
+    msgEl.textContent = `Sync complete: ${payload.items_synced || 0} item(s) synced.`;
+    await loadItems();
+  } catch(err) {
+    msgEl.textContent = err.message || 'Sync failed.';
+  }
+}
+
+document.getElementById('syncNowBtn').addEventListener('click', syncNow);
+document.getElementById('refreshBtn').addEventListener('click', loadItems);
+statusFilterEl.addEventListener('change', applyFilters);
+repoFilterEl.addEventListener('change', applyFilters);
+assigneeFilterEl.addEventListener('change', loadItems);
+document.addEventListener('DOMContentLoaded', loadItems);
+</script>
+{% endblock %}
